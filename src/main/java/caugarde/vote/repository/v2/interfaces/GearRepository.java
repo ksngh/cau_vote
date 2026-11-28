@@ -16,5 +16,5 @@ public interface GearRepository {
 
     Optional<Gear> findById(Long id);
 
-    void deleteById(Long id);
+    Optional<Gear> findByIdForUpdate(Long id);
 }

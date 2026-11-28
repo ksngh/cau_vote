@@ -1,45 +1,78 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <title>장비 추가</title>
+    <title th:text="${gearId != null ? '장비 수정' : '장비 추가'}">장비 추가</title>
     <link rel="stylesheet" th:href="@{/css/header.css}">
     <link rel="stylesheet" th:href="@{/css/gear.css}">
     <link href="/favicon.ico" rel="icon" type="image/x-icon">
 </head>
-<body>
+<body class="club-list">
 <th:block th:replace="~{common/header::headerLayout}"></th:block>
+<main>
+    <h1 th:text="${gearId != null ? '장비 수정' : '장비 추가'}">장비 추가</h1>
 
 <div class="gear-container">
-    <div class="search-bar">
-        <div class="custom-select">
-            <select id="fencingType">
-                <option value="SABRE" selected>사브르</option>
-                <option value="FLUERET">플뢰레</option>
-                <option value="COMMON">공용</option>
-            </select>
+    <form class="gear-registration" id="gearRegistration" th:attr="data-gear-id=${gearId}" th:hidden="${gearId != null}">
+        <div class="gear-registration-filters">
+            <div class="gear-field">
+                <label for="fencingType">종목</label>
+                <div class="custom-select">
+                    <select id="fencingType">
+                        <option value="SABRE" selected>사브르</option>
+                        <option value="FLUERET">플뢰레</option>
+                        <option value="EPEE">에페</option>
+                        <option value="COMMON">공용</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="gear-field">
+                <label for="gearType">장비 종류</label>
+                <div class="custom-select">
+                    <select id="gearType">
+                        <option value="MASK" selected>마스크</option>
+                        <option value="SWORD">검</option>
+                        <option value="GLOVE">장갑</option>
+                        <option value="METAL">메탈 자켓</option>
+                    </select>
+                </div>
+            </div>
         </div>
 
-        <div class="custom-select">
-            <select id="gearType">
-                <option value="MASK" selected>마스크</option>
-                <option value="SWORD">검</option>
-                <option value="GLOVE">장갑</option>
-                <option value="METAL">메탈 자켓</option>
-            </select>
+        <div class="gear-registration-fields">
+            <div class="gear-field">
+                <label for="gearNum">장비 번호</label>
+                <input type="number" id="gearNum" required>
+            </div>
+
+            <fieldset class="gear-hand-field" id="gearHandField" hidden>
+                <legend>사용 손잡이</legend>
+                <div class="gear-hand-choices">
+                    <label><input type="radio" name="handedness" value="LEFT" disabled> 왼손</label>
+                    <label><input type="radio" name="handedness" value="RIGHT" disabled> 오른손</label>
+                </div>
+            </fieldset>
+
+            <div class="gear-field" id="gearSizeField" hidden>
+                <label for="gearSize">사이즈</label>
+                <input type="text" id="gearSize" autocomplete="off" aria-describedby="gearSizeHint" disabled>
+                <small id="gearSizeHint"></small>
+            </div>
         </div>
-    </div>
 
-    <div class="gear-registration">
-        <input type="number" id="gearNum" placeholder="장비 번호 입력">
-        <button class="register-btn" id="registerBtn">장비 등록</button>
-    </div>
-
+        <p class="gear-form-error" id="gearFormError" role="alert"></p>
+        <button class="register-btn" type="submit" id="registerBtn"
+                th:text="${gearId != null ? '수정 저장' : '장비 등록'}">장비 등록</button>
+    </form>
 </div>
+    <p id="gear-load-status" role="status"></p>
+    <a href="/gear/manage">장비 관리로 돌아가기</a>
+</main>
 <th:block th:replace="~{common/footer::footerLayout}"></th:block>
 
+<script th:src="@{/js/gear/gear-options.js}"></script>
 <script th:src="@{/js/gear/gear-create.js}"></script>
-<script th:src="@{/js/common/vote-gear-tab.js}"></script>
 </body>
 </html>

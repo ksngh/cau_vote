@@ -1,6 +1,7 @@
 package caugarde.vote.model.dto.gear;
 
 import caugarde.vote.model.enums.FencingType;
+import caugarde.vote.model.enums.GearHand;
 import caugarde.vote.model.enums.GearType;
 import jakarta.validation.constraints.NotNull;
 import lombok.AccessLevel;
@@ -21,6 +22,10 @@ public class GearCreate {
 
         @NotNull(message = "장비 종류를 선택해 주세요.")
         private GearType gearType;
+
+        private GearHand handedness;
+
+        private String size;
 
     }
 }

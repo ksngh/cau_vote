@@ -1,95 +1,39 @@
-label.info {
+.profile-fields {
+    display: grid;
+    gap: 16px;
+    max-width: 440px;
+    margin-top: 24px;
+}
+
+.profile-fields label.info {
     display: block;
-    font-size: 16px; /* 글씨 크기 키우기 */
-    margin-bottom: 5px; /* 간격 추가 */
-}
-input[type="text"] {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    margin-top: 5px; /* 인풋 위에 간격 추가 */
-}
-
-.radio-group {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 20px; /* 라디오 버튼 사이 간격 조정 */
-    flex-wrap: nowrap; /* 줄 바뀌지 않도록 설정 */
-    white-space: nowrap; /* 공백이 있어도 줄 바뀌지 않도록 설정 */
-    margin: 20px 0;
-}
-
-.radio-group label {
-    display: flex;
-    align-items: center; /* 라디오 버튼과 텍스트를 수직 정렬 */
-    font-size: 16px;
-    gap: 5px; /* 라디오 버튼과 텍스트 사이 간격 추가 */
-}
-
-
-@media (max-width: 600px) {
-    .radio-group label {
-        margin: 10px 3vw; /* 화면 너비가 줄어들수록 여백도 줄어듦 */
-    }
-}
-
-.pay-button {
-    width: auto;
-    margin-left: 10px;
+    margin-bottom: 5px;
     font-size: 14px;
-    border: none;
-    background-color: #4eb0e9; /* 쨍한 파란색 대신 부드러운 파란색 */
-    color: white;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: 0.3s;
-    font-weight: bold;
-    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
-}
-.pay-button:hover {
-    background-color: #1688ca;
-    box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+    font-weight: 600;
 }
 
-.role-dropdown {
-    width: 120px;
-    padding: 6px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    background-color: white;
-    cursor: pointer;
-}
-
-.button-group {
+.profile-fields .radio-group, .profile-fields .inline-control, .profile-fields .button-group {
     display: flex;
-    justify-content: flex-end; /* 오른쪽 정렬 */
-    gap: 8px; /* 버튼 간격 조정 */
-    margin: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
 }
 
-.action-button {
-    padding: 6px 12px; /* 크기 축소 */
-    font-size: 13px; /* 글씨 크기 줄이기 */
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: 0.2s;
-    font-weight: bold;
-    box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1); /* 은은한 그림자 */
+.profile-fields .inline-control input {
+    flex: 1;
+    min-width: 0;
 }
 
-.action-button:hover {
-    opacity: 0.85;
+.profile-fields .button-group {
+    justify-content: flex-end;
 }
 
-.delete-button {
-    background-color: #f08080; /* 연한 레드 */
-    color: white;
+.profile-fields .delete-button, .profile-fields .pay-button {
+    min-height: 44px;
+    border: 1px solid #cdd1d1;
+    border-radius: 6px;
+    background: #fff;
+    padding: 8px 12px;
 }
 
-.action-button:not(.delete-button) {
-    background-color: #6c9eff; /* 연한 블루 */
-    color: white;
-}
+.profile-fields .delete-button { color: #922f35; }

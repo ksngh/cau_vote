@@ -17,7 +17,7 @@ public interface BoardService {
 
     Board getById(Long id);
 
-    Slice<BoardInfo.Response> getPages(Long cursorId, int size);
+    Slice<BoardInfo.Response> getPages(Long cursorId, int size, Boolean closed);
 
     Slice<BoardInfo.Response> getUserPages(String email, Long cursorId, int size);
 

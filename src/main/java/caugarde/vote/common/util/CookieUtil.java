@@ -14,7 +14,7 @@ public class CookieUtil {
     public void createCookie(HttpServletResponse response, String token) {
         Cookie cookie = new Cookie(AUTH_COOKIE_NAME, token);
         cookie.setHttpOnly(true);
-//        cookie.setSecure(true);
+//        cookie.setSecure(secure);
         cookie.setPath("/");
         cookie.setMaxAge(expiration);
 
@@ -33,10 +33,10 @@ public class CookieUtil {
         return null;
     }
 
-    public void deleteCookie(HttpServletResponse response) {
+    public void deleteCookie(HttpServletResponse response, boolean secure) {
         Cookie cookie = new Cookie(AUTH_COOKIE_NAME, null);
         cookie.setHttpOnly(true);
-        cookie.setSecure(true);
+        cookie.setSecure(secure);
         cookie.setPath("/");
         cookie.setMaxAge(0);
         response.addCookie(cookie);

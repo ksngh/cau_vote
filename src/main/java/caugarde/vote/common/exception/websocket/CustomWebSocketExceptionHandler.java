@@ -34,7 +34,7 @@ public class CustomWebSocketExceptionHandler {
 
         // 클라이언트에게 메시지 전송
         if (principal != null) {
-            messagingTemplate.convertAndSendToUser(principal.getName(), "topic/errors", errorResponse);
+            messagingTemplate.convertAndSendToUser(principal.getName(), "/topic/errors", errorResponse);
         }
     }
 

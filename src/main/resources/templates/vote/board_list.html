@@ -1,0 +1,38 @@
+<th:block th:fragment="boards(personal)">
+    <section th:unless="${personal}">
+        <div class="line section-title"><h2>신청 중</h2><span id="open-count"></span></div>
+        <div id="active-boards"></div>
+        <p class="empty" id="empty-active" hidden>현재 신청 가능한 투표가 없어요.</p>
+    </section>
+    <section th:unless="${personal}">
+        <h2 class="section-title">예정된 훈련</h2>
+        <div id="upcoming-boards"></div>
+        <p class="empty" id="empty-upcoming" hidden>현재 예정된 투표가 없어요.</p>
+    </section>
+    <button th:unless="${personal}" id="show-past-boards" class="show-history" type="button" aria-controls="past-section" hidden>지난 투표 보기</button>
+    <section th:unless="${personal}" id="past-section" class="history-section" aria-label="지난 투표" tabindex="-1" hidden>
+        <div id="past-boards"></div>
+        <p id="past-board-status" class="feedback" role="status"></p>
+        <button id="more-past-boards" class="quiet-action" type="button" hidden>지난 투표 더 보기</button>
+    </section>
+    <section th:if="${personal}" class="personal-history" aria-label="신청한 투표 목록">
+        <div id="joined-boards"></div>
+        <p class="empty" id="empty-history" hidden>신청한 투표가 없어요.</p>
+    </section>
+    <p id="list-status" role="status" th:text="${personal ? '투표 내역을 불러오는 중…' : '훈련을 불러오는 중…'}">훈련을 불러오는 중…</p>
+    <button id="more-boards" hidden>더 보기</button>
+<template id="board-row">
+    <article class="training-row list-row">
+        <h3 class="row-title title"></h3>
+        <p class="row-meta"><span class="deadline"></span><span class="remaining"></span></p>
+        <div class="row-body">
+            <p class="description"></p>
+            <form hidden><fieldset aria-label="참석 종목"></fieldset><button class="apply" type="submit">참석 신청</button></form>
+            <div class="receipt" hidden><strong></strong><button class="cancel quiet-action" type="button">신청 취소</button></div>
+            <a class="login-apply" href="/oauth2/authorization/kakao" hidden>로그인하고 참석 신청</a>
+            <div class="tools"><button class="people">참여 인원</button><a class="edit" hidden>수정</a><button class="delete" hidden>삭제</button></div>
+            <p class="feedback" role="status"></p>
+        </div>
+    </article>
+</template>
+</th:block>

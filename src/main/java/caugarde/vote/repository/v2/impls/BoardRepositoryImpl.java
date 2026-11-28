@@ -46,7 +46,7 @@ public class BoardRepositoryImpl implements BoardRepository {
     }
 
     @Override
-    public Slice<BoardInfo.Response> getPages(Long cursorId, int size) {
+    public Slice<BoardInfo.Response> getPages(Long cursorId, int size, Boolean closed) {
         List<BoardInfo.Response> items = queryFactory
                 .select(Projections.constructor(
                         BoardInfo.Response.class,
@@ -59,8 +59,8 @@ public class BoardRepositoryImpl implements BoardRepository {
                         qBoard.endDate
                 ))
                 .from(qBoard)
-                .where(cursorId != null ? qBoard.id.lt(cursorId) : null, isNotDeleted()) // cursorId보다 작은 ID만 가져오기
-                .orderBy(qBoard.createdAt.desc())  // 최신순 정렬
+                .where(beforeBoard(cursorId, qBoard.createdAt), isNotDeleted(), matchesClosed(closed))
+                .orderBy(qBoard.createdAt.desc(), qBoard.id.desc())
                 .limit(size + 1)  // 다음 페이지 여부 확인을 위해 요청 개수보다 +1
                 .fetch();
 
@@ -93,9 +93,9 @@ public class BoardRepositoryImpl implements BoardRepository {
                 .join(qBoard).on(qVote.board.id.eq(qBoard.id)) // `vote` → `board` JOIN
                 .where(qStudent.email.eq(email))
                 .where(isVoteNotDeleted())// `student.email` 필터링
-                .where(cursorId != null ? qBoard.id.lt(cursorId) : null) // 커서 페이징 적용
+                .where(beforeBoard(cursorId, qBoard.endDate))
                 .where(isNotDeleted()) // 삭제되지 않은 데이터만 가져오기
-                .orderBy(qBoard.createdAt.desc()) // 최신순 정렬
+                .orderBy(qBoard.endDate.desc(), qBoard.id.desc())
                 .limit(size + 1) // 다음 페이지 여부 확인을 위해 size + 1개 가져오기
                 .fetch();
 
@@ -153,6 +153,22 @@ public class BoardRepositoryImpl implements BoardRepository {
 
     private BooleanExpression isNotDeleted() {
         return qBoard.deletedAt.isNull();
+    }
+
+    private BooleanExpression beforeBoard(Long cursorId, DateTimePath<LocalDateTime> sortDate) {
+        if (cursorId == null) return null;
+        LocalDateTime cursorDate = queryFactory.select(sortDate)
+                .from(qBoard)
+                .where(qBoard.id.eq(cursorId))
+                .fetchOne();
+        if (cursorDate == null) return qBoard.id.lt(cursorId);
+        return sortDate.lt(cursorDate)
+                .or(sortDate.eq(cursorDate).and(qBoard.id.lt(cursorId)));
+    }
+
+    private BooleanExpression matchesClosed(Boolean closed) {
+        if (closed == null) return null;
+        return closed ? qBoard.status.eq(BoardStatus.INACTIVE) : qBoard.status.ne(BoardStatus.INACTIVE);
     }
 
     private BooleanExpression isVoteNotDeleted() {

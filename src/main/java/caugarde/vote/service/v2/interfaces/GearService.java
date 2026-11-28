@@ -17,6 +17,8 @@ public interface GearService {
 
     Gear getById(Long id);
 
+    Gear getByIdForUpdate(Long id);
+
     void update(Long id, GearUpdate.Request request);
 
     void delete(Long id);

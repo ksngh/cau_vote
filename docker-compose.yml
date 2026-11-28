@@ -23,6 +23,7 @@ services:
       - vote-network
 
   vote_spring:
+    image: ${VOTE_APP_IMAGE:-cau_vote-vote_spring}
     build:
       context: .
       dockerfile: Dockerfile
@@ -31,6 +32,8 @@ services:
       - "443:443"
     env_file:
       - .env
+    environment:
+      SPRING_JPA_HIBERNATE_DDL_AUTO: ${VOTE_DDL_AUTO:-${SPRING_JPA_HIBERNATE_DDL_AUTO:-none}}
     volumes:
       - ./keystore.p12:/app/keystore.p12
     networks:

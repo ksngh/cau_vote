@@ -1,18 +1,46 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
-  <meta content="width=device-width, initial-scale=1.0" name="viewport">
-  <title>중앙가르드 랭킹</title>
-  <link rel="stylesheet" th:href="@{/css/header.css}">
-  <link rel="stylesheet" th:href="@{/css/ranking.css}">
-  <link href="/favicon.ico" rel="icon" type="image/x-icon">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>중앙가르드 출석 순위</title>
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/club-list.css}">
+    <link href="/favicon.ico" rel="icon">
 </head>
-
-<body>
+<body class="club-list">
 <th:block th:replace="~{common/header::headerLayout}"></th:block>
-<div class="rankings-list" id="rankings-container"></div>
+<main>
+    <h1>출석 순위</h1>
+    <section aria-label="이번 학기">
+        <div id="rankings-container"></div>
+        <p id="ranking-status" class="feedback" role="status">출석 순위를 불러오는 중…</p>
+        <button id="retry-rankings" type="button" hidden>다시 시도</button>
+    </section>
+    <button id="show-past-rankings" class="show-history" type="button" aria-controls="past-rankings">이전 학기 보기</button>
+    <section id="past-rankings" class="history-section" aria-label="이전 학기 출석 순위" tabindex="-1" hidden>
+        <div id="past-rankings-list"></div>
+        <p id="past-ranking-status" class="feedback" role="status"></p>
+        <button id="retry-past-rankings" type="button" hidden>다시 시도</button>
+    </section>
+</main>
+<template id="semester-ranking">
+    <section>
+        <h2 class="section-title"></h2>
+        <table class="ranking-table">
+            <thead><tr><th scope="col">순위</th><th scope="col">부원</th><th scope="col">출석</th></tr></thead>
+            <tbody></tbody>
+        </table>
+    </section>
+</template>
+<template id="ranking-row">
+    <tr>
+        <th scope="row" class="rank-number"></th>
+        <td><strong></strong><small class="row-meta"></small></td>
+        <td class="attendance-count"></td>
+    </tr>
+</template>
+<th:block th:replace="~{common/footer::footerLayout}"></th:block>
 <script src="/js/user/ranking.js"></script>
 </body>
-<th:block th:replace="~{common/footer :: footerLayout}"></th:block>
 </html>

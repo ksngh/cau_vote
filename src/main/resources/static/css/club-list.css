@@ -1,0 +1,109 @@
+.club-list .line,.club-list .receipt {display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.club-list h2 {margin:0;font-size:14px;font-weight:600}
+.club-list .section-title {margin:20px 0 8px;}
+.club-list .section-title h2,.club-list .receipt strong {color:#226553}
+.club-list #open-count,.club-list .empty,.club-list small {color:#62696d;font-size:13px}
+.club-list .list-row {border-top:1px solid #daddde; padding:12px 0;}
+.club-list .row-title {margin:0; font-size:18px; letter-spacing:-.045em; overflow-wrap:anywhere;}
+.club-list .row-meta {margin:3px 0 0; color:#62696d; font-size:13px; overflow-wrap:anywhere;}
+.club-list .row-body {margin-top:10px}
+.training-row .description {margin:0 0 12px;white-space:pre-wrap;color:#515a60;font-size:14px;overflow-wrap:anywhere}
+.training-row fieldset {display:flex;padding:0;border:0;margin:0;gap:6px;min-width:0;}
+.training-row label {position:relative;display:flex;align-items:center;justify-content:center;flex:1;min-height:44px;border:1px solid #dce0e1;border-radius:6px;cursor:pointer;}
+.training-row label:has(:checked) {border-color:#226553;box-shadow:inset 0 0 0 1px #226553;background:#eff7f3;color:#226553;font-weight:650}
+.training-row label:has(:focus-visible) {outline:2px solid #226553;outline-offset:2px;}
+.training-row input[type="radio"] {position:absolute;width:1px;height:1px;padding:0;margin:0;overflow:hidden;clip-path:inset(50%);}
+.club-list .apply,.club-list .login-apply {width:100%;display:block;margin:12px 0 0;padding:10px;border:0;border-radius:6px;text-align:center;text-decoration:none;background:#273538;color:white;font-weight:650}
+.club-list .apply:disabled {opacity:.55;}
+.club-list .receipt {padding:8px 0;}
+.club-list .tools {display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.club-list .tools button,.club-list .tools a {background:none;border:0;padding:10px 0;text-decoration:underline;font-size:13px;color:#576167}
+.club-list .tools {margin-top:6px}
+.club-list .feedback,.club-list #list-status {font-size:14px}
+.club-list .feedback:empty,.club-list #list-status:empty {display:none}
+.club-list .empty {margin:0;border-top:1px solid #daddde;padding:12px 0;}
+.club-list .personal-history {margin-top:18px;}
+.personal-history .is-closed :is(.row-title,.row-meta,.description,.receipt) {
+    opacity: .78;
+    filter: blur(.25px);
+}
+
+.club-list .show-history {
+    display: block;
+    margin: 18px auto 0;
+    padding: 12px 6px;
+    border: 0;
+    background: transparent;
+    color: #62696d;
+    font-size: 14px;
+    text-align: center;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+}
+
+.club-list .show-history:hover {color:#273538;}
+.club-list .history-section {margin-top:18px;}
+.club-list .modal-content {width:min(90%,520px);background:#fff;margin:12vh auto;padding:20px;max-height:75vh;overflow:auto;border-radius:8px}
+
+.club-list .quiet-action {
+    --button-border: #daddde;
+    --button-ink: #435052;
+    --button-hover-border: #bfcac7;
+    --button-hover-fill: #f6f8f7;
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid var(--button-border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--button-ink);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.club-list .quiet-action:hover:not(:disabled) {
+    border-color: var(--button-hover-border);
+    background: var(--button-hover-fill);
+}
+
+.club-list .quiet-action:disabled {
+    color: #8b8586;
+    background: #f7f6f6;
+}
+
+.club-list .receipt .cancel {
+    --button-border: #e3d9d9;
+    --button-ink: #715356;
+    --button-hover-border: #ceafb2;
+    --button-hover-fill: #fbf5f5;
+    flex-shrink: 0;
+}
+
+.club-list #more-boards {min-height:44px; padding-inline:10px;}
+.club-list .filters {display:grid; grid-template-columns:1fr 1.5fr auto; gap:8px; align-items:end; margin-top:18px;}
+.club-list .filter {display:grid; gap:4px; min-width:0; font-size:13px; color:#62696d;}
+.club-list .filter select {width:100%; min-height:44px; border:1px solid #cdd1d1; border-radius:6px; background:white; color:#22292d; font:inherit; font-size:16px; padding:4px;}
+.club-list .filters .apply {margin:0; min-height:44px; padding-inline:12px;}
+.club-list .equipment-row {display:flex; align-items:flex-start; flex-wrap:wrap; gap:8px 12px;}
+.club-list .equipment-info {flex:1 1 160px; min-width:0;}
+.club-list .equipment-actions {margin:0 0 0 auto; justify-content:flex-end; gap:10px;}
+.club-list .equipment-row .feedback {flex-basis:100%; margin:0;}
+.club-list .equipment-actions .loan-action {min-width:44px; min-height:34px; padding:4px 10px; border:1px solid #cdd1d1; border-radius:6px; background:#fff; color:#22292d; text-decoration:none;}
+.club-list .loan-action.primary {background:#273538; color:#fff; border-color:#273538;}
+.club-list .loan-action:disabled,.club-list .filters button:disabled {opacity:.55;}
+.club-list .equipment-actions .loan-action:disabled:not(.primary) {background:#f0f2f2; color:#62696d; opacity:1;}
+.club-list .equipment-actions :is(.edit,.remove) {display:inline-flex; min-height:44px; align-items:center; padding:6px 10px; border:1px solid #cdd1d1; border-radius:6px; text-decoration:none;}
+.club-list .equipment-actions .remove:disabled {background:#f0f2f2; color:#62696d;}
+.club-list .ranking-table {width:100%; border-collapse:collapse; text-align:left;}
+.club-list .ranking-table th,.club-list .ranking-table td {border-top:1px solid #daddde; padding:10px 0; vertical-align:top;}
+.club-list .ranking-table thead th {font-size:13px; color:#62696d; font-weight:600;}
+.club-list .ranking-table th:first-child {width:3em;}
+.club-list .ranking-table th:last-child,.club-list .ranking-table td:last-child {text-align:right; white-space:nowrap;}
+.club-list .ranking-table td:nth-child(2) {padding-right:10px; overflow-wrap:anywhere;}
+.club-list .ranking-table strong {display:block;}
+.club-list .ranking-table [data-rank="1"] .rank-number {color:#805f0d;}
+.club-list .ranking-table [data-rank="2"] .rank-number {color:#596775;}
+.club-list .ranking-table [data-rank="3"] .rank-number {color:#8c4f2f;}
+.club-list .ranking-table .rank-number,.club-list .ranking-table .attendance-count {font-variant-numeric:tabular-nums;}
+.club-list .line > a {font-size:14px}

@@ -12,6 +12,7 @@ import caugarde.vote.model.entity.Student;
 import caugarde.vote.service.v2.interfaces.BoardService;
 import caugarde.vote.service.v2.interfaces.RentalGearService;
 import caugarde.vote.service.v2.interfaces.StudentService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Slice;
@@ -66,9 +67,9 @@ public class StudentApiController {
     }
 
     @PostMapping("/logout")
-    public CustomApiResponse<Void> logout(HttpServletResponse response) {
+    public CustomApiResponse<Void> logout(HttpServletRequest request, HttpServletResponse response) {
         SecurityContextHolder.clearContext();
-        cookieUtil.deleteCookie(response);
+        cookieUtil.deleteCookie(response, request.isSecure());
         return CustomApiResponse.OK(ResSuccessCode.DELETED);
     }
 

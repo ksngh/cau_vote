@@ -60,7 +60,8 @@ public class SecurityConfig {
                         //gear
                         .requestMatchers(HttpMethod.GET,"/v2/api/gear").permitAll()
                         .requestMatchers(HttpMethod.POST,"/v2/api/gear").hasRole(Role.ADMIN.name())
-                        .requestMatchers(HttpMethod.DELETE,"/v2/api/gear/*").hasAnyRole(Role.ADMIN.name(),Role.USER.name())
+                        .requestMatchers(HttpMethod.PATCH, "/v2/api/gear/*").hasRole(Role.ADMIN.name())
+                        .requestMatchers(HttpMethod.DELETE, "/v2/api/gear/*").hasRole(Role.ADMIN.name())
 
                         //board
                         .requestMatchers(HttpMethod.POST,"/v2/api/board").hasRole(Role.ADMIN.name())
@@ -87,6 +88,7 @@ public class SecurityConfig {
 
                         //view
                         .requestMatchers(HttpMethod.GET,"/").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/gear/manage", "/gear/new", "/gear/*/edit").hasRole(Role.ADMIN.name())
                         .requestMatchers(HttpMethod.GET,"/gear/**").permitAll()
                         .requestMatchers(HttpMethod.GET,"/ranking").permitAll()
                         .requestMatchers(HttpMethod.GET,"/mypage/**").permitAll()

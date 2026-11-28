@@ -1,18 +1,21 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <link href="/favicon.ico" rel="icon">
-    <title>중앙가르드 학생 정보</title>
+    <title>부원 관리 | 중앙가르드</title>
     <link rel="stylesheet" th:href="@{/css/header.css}">
     <link rel="stylesheet" th:href="@{/css/student.css}">
 </head>
-<body>
+<body class="club-list">
 
 <th:block th:replace="~{common/header::headerLayout}"></th:block>
 
-<table class="student-table">
+<main>
+    <h1>부원 관리</h1>
+    <div class="club-table-wrap" role="region" aria-label="부원 관리 표" tabindex="0">
+        <table class="student-table">
     <thead>
     <tr>
         <th>이름</th>
@@ -25,6 +28,8 @@
     <tbody id="student-info-list">
     </tbody>
 </table>
+    </div>
+</main>
 
 <th:block th:replace="~{common/footer::footerLayout}"></th:block>
 

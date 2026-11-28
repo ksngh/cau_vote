@@ -1,133 +1,79 @@
-// semester 문자열을 숫자로 변환하는 함수
-function parseSemester(semesterStr) {
-    const match = semesterStr.match(/(\d+)(?:학)?년도\s*(\d+)학기/);
-    if (!match) return { year: 0, term: 0 };
-    return { year: parseInt(match[1]), term: parseInt(match[2]) };
+const currentStatus = document.getElementById("ranking-status");
+const pastStatus = document.getElementById("past-ranking-status");
+const retry = document.getElementById("retry-rankings");
+const showPast = document.getElementById("show-past-rankings");
+const pastRankings = document.getElementById("past-rankings");
+const retryPast = document.getElementById("retry-past-rankings");
+
+function semesterOrder(semester) {
+    const match = semester.match(/(\d+)(?:학)?년도\s*(\d+)학기/);
+    return match ? Number(match[1]) * 10 + Number(match[2]) : 0;
 }
 
-// 🏆 랭킹 데이터 화면에 표시 (버튼 중복 방지 포함)
-function displayRankings(groupedData, sortedSemesters, append = false, showMoreLink = true) {
-    const container = document.getElementById("rankings-container");
-
-    if (!append) {
-        container.innerHTML = ""; // 처음 로딩 시 초기화
+function renderRankings(container, records) {
+    const groups = new Map();
+    for (const record of records) {
+        const semester = record.semester || "학기 미지정";
+        if (!groups.has(semester)) groups.set(semester, []);
+        groups.get(semester).push(record);
     }
-
-    sortedSemesters.forEach(semester => {
-        const semesterTitle = document.createElement("h3");
-        semesterTitle.textContent = semester;
-        container.appendChild(semesterTitle);
-
-        let rank = 1;
-        let previousCount = null;
-
-        groupedData[semester].forEach((item, index) => {
-            if (previousCount !== item.count) {
-                rank = index + 1;
-            }
-
-            const rankText = document.createElement("p");
-            rankText.classList.add("rank");
-
-            let medal = '';
-            if (rank === 1) medal = '🥇';
-            else if (rank === 2) medal = '🥈';
-            else if (rank === 3) medal = '🥉';
-
-            const majorName = item.majority || "미확인 학과";
-            const studentName = item.name || "이름 없음";
-
-            rankText.innerText = `${medal} ${majorName} ${studentName} : ${item.count}회`;
-            container.appendChild(rankText);
-
-            previousCount = item.count;
+    const semesters = [...groups.keys()].sort((a, b) => semesterOrder(b) - semesterOrder(a));
+    for (const semester of semesters) {
+        const section = document.getElementById("semester-ranking").content.firstElementChild.cloneNode(true);
+        section.querySelector("h2").textContent = semester;
+        section.querySelector("table").setAttribute("aria-label", semester + " 출석 순위");
+        const topTen = groups.get(semester).sort((a, b) => b.count - a.count).slice(0, 10);
+        let rank = 0;
+        topTen.forEach((item, index) => {
+            if (index === 0 || topTen[index - 1].count !== item.count) rank = index + 1;
+            const row = document.getElementById("ranking-row").content.firstElementChild.cloneNode(true);
+            row.dataset.rank = rank;
+            row.querySelector(".rank-number").textContent = rank;
+            row.querySelector("strong").textContent = item.name || "이름 없음";
+            row.querySelector("small").textContent = item.majority || "미확인 학과";
+            row.querySelector(".attendance-count").textContent = item.count + "회";
+            section.querySelector("tbody").append(row);
         });
-    });
-
-    // ✅ showMoreLink가 true일 때만 더보기 버튼 추가
-    if (showMoreLink) {
-        const moreLink = document.createElement("div");
-        moreLink.textContent = "이전학기 더보기";
-        moreLink.style.color = "#888";
-        moreLink.style.fontSize = "14px";
-        moreLink.style.textAlign = "center";
-        moreLink.style.cursor = "pointer";
-        moreLink.style.padding = "10px 0";
-
-        moreLink.onclick = () => {
-            moreLink.remove(); // 클릭 후 버튼 삭제
-            getBeforeAll();    // 이전 학기 데이터 불러오기
-        };
-        container.appendChild(moreLink);
+        container.append(section);
     }
 }
 
-// 📌 현재학기 데이터 로딩
-function getRankings() {
-    fetch('/v2/api/attendance/ranking')
-        .then(response => response.json())
-        .then(ranking => {
-            const data = ranking.data;
-
-            const groupedData = {};
-            data.forEach(item => {
-                if (!groupedData[item.semester]) {
-                    groupedData[item.semester] = [];
-                }
-                groupedData[item.semester].push(item);
-            });
-
-            const sortedSemesters = Object.keys(groupedData).sort((a, b) => {
-                const semA = parseSemester(a);
-                const semB = parseSemester(b);
-                return semB.year - semA.year || semB.term - semA.term;
-            });
-
-            sortedSemesters.forEach(sem => {
-                groupedData[sem].sort((a, b) => b.count - a.count);
-                groupedData[sem] = groupedData[sem].slice(0, 10);
-            });
-
-            // ✅ 최초 로딩: 더보기 버튼 보이기 (true)
-            displayRankings(groupedData, sortedSemesters, false, true);
-        })
-        .catch(error => console.error('Error fetching rankings:', error));
+async function loadRankings({url, target, status, button, empty}) {
+    button.disabled = true;
+    status.textContent = "출석 순위를 불러오는 중…";
+    try {
+        const response = await fetch("/v2/api/attendance/" + url);
+        if (!response.ok) throw new Error(String(response.status));
+        const {data} = await response.json();
+        const container = document.getElementById(target);
+        container.replaceChildren();
+        renderRankings(container, data);
+        status.textContent = data.length ? "" : empty;
+        button.hidden = true;
+    } catch {
+        status.textContent = "출석 순위를 불러오지 못했어요.";
+        button.hidden = false;
+    } finally {
+        button.disabled = false;
+    }
 }
 
-// 🔥 이전학기 데이터 로딩 (더보기 버튼을 없애고 추가만 하기)
-function getBeforeAll() {
-    fetch('/v2/api/attendance/before-all')
-        .then(response => response.json())
-        .then(ranking => {
-            const data = ranking.data;
-
-            const groupedData = {};
-            data.forEach(item => {
-                if (!groupedData[item.semester]) {
-                    groupedData[item.semester] = [];
-                }
-                groupedData[item.semester].push(item);
-            });
-
-            const sortedSemesters = Object.keys(groupedData).sort((a, b) => {
-                const semA = parseSemester(a);
-                const semB = parseSemester(b);
-                return semB.year - semA.year || semB.term - semA.term;
-            });
-
-            sortedSemesters.forEach(sem => {
-                groupedData[sem].sort((a, b) => b.count - a.count);
-                groupedData[sem] = groupedData[sem].slice(0, 10);
-            });
-
-            // ✅ 추가 데이터 로딩: 더보기 버튼 제거 (false)
-            displayRankings(groupedData, sortedSemesters, true, false);
-        })
-        .catch(error => console.error('Error fetching previous rankings:', error));
+function loadCurrent() {
+    return loadRankings({url: "ranking", target: "rankings-container", status: currentStatus,
+        button: retry, empty: "이번 학기 출석 기록이 아직 없어요."});
 }
 
-// 🚀 초기 페이지 로딩
-document.addEventListener("DOMContentLoaded", () => {
-    getRankings();
-    document.querySelector(".tab-container").style.display = "none";
-});
+function loadPast() {
+    return loadRankings({url: "before-all", target: "past-rankings-list", status: pastStatus,
+        button: retryPast, empty: "이전 학기 출석 기록이 없어요."});
+}
+
+retry.onclick = loadCurrent;
+retryPast.onclick = loadPast;
+showPast.onclick = () => {
+    showPast.hidden = true;
+    pastRankings.hidden = false;
+    pastRankings.focus({preventScroll: true});
+    loadPast();
+};
+loadCurrent();

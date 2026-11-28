@@ -4,6 +4,7 @@ import caugarde.vote.common.exception.api.CustomApiException;
 import caugarde.vote.common.response.ResErrorCode;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.MalformedJwtException;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -44,7 +45,11 @@ public class JwtUtil {
     }
 
     public String getEmail(String token) {
-        return getClaim(token, Claims::getSubject);
+        Claims claims = getClaims(token);
+        if (claims.getExpiration() == null || claims.getSubject() == null || claims.getSubject().isBlank()) {
+            throw new MalformedJwtException("로그인 토큰에 필수 정보가 없습니다.");
+        }
+        return claims.getSubject();
     }
 
     public <T> T getClaim(String token, Function<Claims, T> claimsResolver) {

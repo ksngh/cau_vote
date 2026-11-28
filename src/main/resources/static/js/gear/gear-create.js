@@ -1,81 +1,118 @@
-const gearTypeOptions = {
-    "SABRE": ["MASK", "SWORD", "GLOVE", "METAL"],
-    "FLUERET": ["MASK", "SWORD", "GLOVE", "METAL"],
-    "COMMON": ["UNIFORM_TOP", "UNIFORM_BOTTOM", "BODY_WIRE", "MASK_WIRE","CHEST_PROTECTOR","INNER_PROTECTOR"]
+const clothingFields = {sizeHint: "30~60, 2 단위", inputMode: "numeric", handedness: true};
+const specifications = {
+    MASK: {sizeHint: "XS, S, M, L, XL"},
+    SWORD: {handedness: true},
+    GLOVE: {handedness: true, sizeHint: "6~9.5, 0.5 단위", inputMode: "decimal"},
+    METAL: clothingFields,
+    UNIFORM_TOP: clothingFields,
+    UNIFORM_BOTTOM: clothingFields,
+    INNER_PROTECTOR: clothingFields
 };
 
-// 📌 한글 변환 매핑
-const gearTypeTranslations = {
-    "MASK": "마스크",
-    "SWORD": "검",
-    "GLOVE": "장갑",
-    "METAL": "메탈 자켓",
-    "UNIFORM_TOP": "도복 상의",
-    "UNIFORM_BOTTOM": "도복 하의",
-    "BODY_WIRE": "바디 와이어",
-    "MASK_WIRE": "마스크 와이어",
-    "CHEST_PROTECTOR": "가슴 보호대",
-    "INNER_PROTECTOR": "속 프로텍터",
-    // "OTHERS": "기타"
-};
+const form = document.getElementById("gearRegistration");
+const gearId = form.dataset.gearId;
+const apiUrl = gearId ? "/v2/api/gear/" + gearId : "/v2/api/gear";
+const fencingTypeSelect = document.getElementById("fencingType");
+const gearTypeSelect = document.getElementById("gearType");
+const numberInput = document.getElementById("gearNum");
+const handField = document.getElementById("gearHandField");
+const handInputs = handField.querySelectorAll("input");
+const sizeInput = document.getElementById("gearSize");
+const registerButton = document.getElementById("registerBtn");
+const formError = document.getElementById("gearFormError");
+const loadStatus = document.getElementById("gear-load-status");
+let originalGear;
 
-// 📌 종목 변경 시, 장비 목록 업데이트
-document.getElementById("fencingType").addEventListener("change", function () {
-    const fencingType = this.value;
-    const gearTypeSelect = document.getElementById("gearType");
+function updateSpecificationFields({handedness, size} = {}) {
+    const fields = specifications[gearTypeSelect.value] ?? {};
+    const editingSameType = gearTypeSelect.value === originalGear?.gearType;
+    handField.hidden = !fields.handedness;
+    handInputs.forEach(input => {
+        input.disabled = !fields.handedness;
+        input.required = Boolean(fields.handedness && (!editingSameType || originalGear.handedness));
+        input.checked = input.value === handedness;
+    });
+    const hasSize = Boolean(fields.sizeHint);
+    document.getElementById("gearSizeField").hidden = !hasSize;
+    sizeInput.disabled = !hasSize;
+    sizeInput.required = hasSize && (!editingSameType || Boolean(originalGear.size));
+    sizeInput.value = size ?? "";
+    sizeInput.inputMode = fields.inputMode ?? "text";
+    document.getElementById("gearSizeHint").textContent = fields.sizeHint ?? "";
+    formError.textContent = "";
+}
 
-    // 기존 옵션 초기화
-    gearTypeSelect.innerHTML = "";
+function setCategory(fencingType, gearType) {
+    if (Object.hasOwn(fencingTypeTranslations, fencingType)) fencingTypeSelect.value = fencingType;
+    setGearTypeOptions(gearTypeSelect, fencingTypeSelect.value, gearType, true);
+}
 
-    // 선택한 종목에 맞는 Gear Type 추가
-    if (gearTypeOptions[fencingType]) {
-        gearTypeOptions[fencingType].forEach((gear, index) => {
-            const option = document.createElement("option");
-            option.value = gear;
-            option.textContent = gearTypeTranslations[gear] || gear; // 한글 변환 적용
-            if (index === 0) option.selected = true; // 첫 번째 아이템을 기본 선택
-            gearTypeSelect.appendChild(option);
+fencingTypeSelect.addEventListener("change", () => {
+    setCategory(fencingTypeSelect.value);
+    updateSpecificationFields();
+});
+gearTypeSelect.addEventListener("change", () => updateSpecificationFields());
+form.addEventListener("input", () => formError.textContent = "");
+
+form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const requestBody = {
+        num: numberInput.valueAsNumber,
+        fencingType: fencingTypeSelect.value,
+        gearType: gearTypeSelect.value
+    };
+    const handedness = new FormData(form).get("handedness");
+    if (handedness) requestBody.handedness = handedness;
+    const size = sizeInput.value.trim();
+    if (!sizeInput.disabled && size) requestBody.size = size;
+
+    registerButton.disabled = true;
+    try {
+        const response = await fetch(apiUrl, {
+            method: gearId ? "PATCH" : "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(requestBody)
         });
+        const result = await response.json();
+        if (!response.ok || result.httpStatusCode >= 400) {
+            throw new Error(result.errorList?.[0] || result.description || "장비를 저장하지 못했어요.");
+        }
+
+        const filters = new URLSearchParams({
+            fencingType: requestBody.fencingType,
+            gearType: requestBody.gearType
+        });
+        location.assign("/gear/manage?" + filters);
+    } catch (error) {
+        formError.textContent = error.message;
+    } finally {
+        registerButton.disabled = false;
     }
 });
-document.getElementById("registerBtn").addEventListener("click", function () {
-    const gearNum = document.getElementById("gearNum").value;
-    const fencingType = document.getElementById("fencingType").value;
-    const gearType = document.getElementById("gearType").value;
 
-    if (!gearNum) {
-        alert("장비 번호를 입력하세요.");
+async function loadGear() {
+    if (!gearId) {
+        const filters = new URLSearchParams(location.search);
+        setCategory(filters.get("fencingType"), filters.get("gearType"));
+        updateSpecificationFields();
+        form.hidden = false;
         return;
     }
 
-    const requestBody = {
-        num: gearNum,
-        fencingType: fencingType,
-        gearType: gearType
-    };
+    loadStatus.textContent = "장비 정보를 불러오는 중…";
+    try {
+        const response = await fetch(apiUrl, {cache: "no-store"});
+        if (!response.ok) throw new Error(String(response.status));
+        const {data} = await response.json();
+        originalGear = data;
+        setCategory(data.fencingType, data.gearType);
+        numberInput.value = data.num;
+        updateSpecificationFields(data);
+        form.hidden = false;
+        loadStatus.textContent = "";
+    } catch {
+        loadStatus.textContent = "장비 정보를 불러오지 못했어요.";
+    }
+}
 
-    fetch("/v2/api/gear", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(requestBody)
-    })
-        .then(response => {
-            if (response.ok) {
-                return response.json(); // 정상 응답인 경우 JSON 데이터를 반환
-            } else {
-                return response.json().then(errResponse => {
-                    throw new Error(errResponse.description); // 첫 번째 에러 메시지 반환
-                })
-            }
-        })
-        .then(result => {
-            alert('장비가 생성되었습니다.');
-            window.location.href = "/gear/new";
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            alert(error.message); // 에러 메시지 alert
-        });
-});
+loadGear();

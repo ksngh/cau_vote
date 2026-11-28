@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
@@ -8,16 +8,18 @@
     <link rel="stylesheet" th:href="@{/css/gear.css}">
     <link href="/favicon.ico" rel="icon" type="image/x-icon">
 </head>
-<body>
+<body class="club-list">
 <th:block th:replace="~{common/header::headerLayout}"></th:block>
-<div id="lateFeeContainer"></div>
-<div class="gear-container">
-    <div class="gear-list"></div>
-</div>
-
-
+<main>
+    <h1>대여 장비</h1>
+    <p id="return-status" class="return-status" role="status"></p>
+    <div id="lateFeeContainer"></div>
+    <div class="gear-container personal-gear">
+        <div class="gear-list"></div>
+    </div>
+    <p id="personal-gear-status" role="status">대여 장비를 불러오는 중…</p>
+</main>
 <th:block th:replace="~{common/footer::footerLayout}"></th:block>
-<script th:src="@{/js/user/mypage-tab.js}"></script>
 <script th:src="@{/js/user/mypage-gear.js}"></script>
 </body>
 </html>

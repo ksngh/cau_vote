@@ -30,7 +30,7 @@ public class VoteMessageController {
                      Principal principal) {
         String email = principal.getName();
         voteService.create(boardId, request, email);
-        messagingTemplate.convertAndSendToUser(email, "/topic/vote/result", VoteResult.SuccessMessage.vote());
+        messagingTemplate.convertAndSendToUser(email, "/topic/vote/result", VoteResult.SuccessMessage.vote(boardId));
         sendVoteCountUpdate(boardId);
     }
 
@@ -40,7 +40,7 @@ public class VoteMessageController {
         String email = principal.getName();
         Vote vote = voteService.getByBoardAndStudent(boardId, email);
         voteService.delete(vote);
-        messagingTemplate.convertAndSendToUser(email, "/topic/vote/result", VoteResult.SuccessMessage.cancel());
+        messagingTemplate.convertAndSendToUser(email, "/topic/vote/result", VoteResult.SuccessMessage.cancel(boardId));
         sendVoteCountUpdate(boardId);
     }
 

@@ -1,37 +1,41 @@
-<!-- header.html -->
+<header class="club-header" th:fragment="headerLayout">
+    <div class="club-brand-row">
+        <a class="club-brand" href="/">CHUNG-ANG GARDE</a>
+        <a id="loginBtn" class="club-account" href="/oauth2/authorization/kakao">로그인</a>
+        <button id="account-trigger" class="club-account" type="button" aria-haspopup="dialog"
+                aria-controls="account-menu" hidden>내 메뉴</button>
+    </div>
 
-<div th:fragment="headerLayout">
-    <nav id="nav-header" class="header-container">
-        <h3><a href="/" style="text-decoration: none; color: inherit;">CHUNG-ANG GARDE</a></h3>
-        <button id="loginBtn" class="login-button">로그인</button>
-
+    <nav class="club-tabs" aria-label="주 메뉴">
+        <a href="/">훈련 신청</a>
+        <a href="/gear">장비 대여</a>
+        <a href="/ranking">출석 순위</a>
     </nav>
-    <a class="shiny-text" href="/ranking">
-        <div id="first-grade-banner" class="ranking-box">
-            <div class="ranking-item">
-                순위는 자정에 갱신됩니다.
-            </div>
-        </div>
-    </a>
-    <div class="tab-container">
-        <button style="border-radius: 0" class="tab" id="trainTab" onclick="redirectToPage('train')">훈련 신청</button>
-        <button style="border-radius: 0" class="tab" id="rentTab" onclick="redirectToPage('rent')">장비 대여</button>
-    </div>
-    <div>
 
-    </div>
-    <div id="overlay" class="overlay"></div>
-    <div class="menu">
-        <ul id="menu"></ul>
-    </div>
-    <script>
-        function redirectToPage(page) {
-        if (page === 'train') {
-            window.location.href = "/"; // 훈련 신청 페이지로 이동
-        } else if (page === 'rent') {
-            window.location.href = "/gear"; // 장비 대여 페이지로 이동
-        }
-    }</script>
+    <dialog id="account-menu" class="account-menu" aria-labelledby="account-heading">
+        <div class="account-menu-heading">
+            <h2 id="account-heading">내 메뉴</h2>
+            <button id="account-close" type="button" aria-label="내 메뉴 닫기" autofocus>×</button>
+        </div>
+        <details class="account-section" id="account-personal">
+            <summary>마이 페이지</summary>
+            <ul>
+                <li><a href="/mypage/vote">투표 내역</a></li>
+                <li><a href="/mypage/gear">대여 장비</a></li>
+            </ul>
+        </details>
+        <details class="account-section" id="account-admin" hidden>
+            <summary>관리자 메뉴</summary>
+            <ul>
+                <li><a href="/post">투표 생성</a></li>
+                <li><a href="/gear/manage">장비 관리</a></li>
+                <li><a href="/gear/status">대여 현황</a></li>
+                <li><a href="/gear/history">대여 기록</a></li>
+                <li><a href="/admin/student">부원 관리</a></li>
+            </ul>
+        </details>
+        <button id="account-logout" type="button">로그아웃</button>
+        <p id="account-status" role="status"></p>
+    </dialog>
     <script src="/js/header.js"></script>
-    <script src="/js/polling/ranking-banner.js"></script>
-</div>
+</header>

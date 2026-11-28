@@ -72,8 +72,8 @@ public class BoardServiceImpl implements BoardService {
     }
 
     @Override
-    public Slice<BoardInfo.Response> getPages(Long cursorId, int size) {
-        return boardRepository.getPages(cursorId, size);
+    public Slice<BoardInfo.Response> getPages(Long cursorId, int size, Boolean closed) {
+        return boardRepository.getPages(cursorId, size, closed);
     }
 
     @Override

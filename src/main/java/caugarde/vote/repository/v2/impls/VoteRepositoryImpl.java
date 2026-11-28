@@ -3,6 +3,7 @@ package caugarde.vote.repository.v2.impls;
 import caugarde.vote.model.entity.Board;
 import caugarde.vote.model.entity.Student;
 import caugarde.vote.model.entity.Vote;
+import caugarde.vote.model.enums.FencingType;
 import caugarde.vote.repository.v2.interfaces.VoteRepository;
 import caugarde.vote.repository.v2.interfaces.jpa.VoteJpaRepository;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +17,11 @@ import java.util.Optional;
 public class VoteRepositoryImpl implements VoteRepository {
 
     private final VoteJpaRepository voteJpaRepository;
+
+    @Override
+    public Optional<FencingType> findMyFencingType(Long boardId, String email) {
+        return voteJpaRepository.findMyFencingType(boardId, email);
+    }
 
     @Override
     public void save(Vote vote) {

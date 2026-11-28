@@ -32,9 +32,10 @@ public class BoardApiController {
 
     @GetMapping("/board")
     public CustomApiResponse<Slice<BoardInfo.Response>> getBoard(@RequestParam(required = false) Long cursorId,
-                                                                 @RequestParam(defaultValue = "10") int size) {
+                                                                 @RequestParam(defaultValue = "10") int size,
+                                                                 @RequestParam(required = false) Boolean closed) {
 
-        Slice<BoardInfo.Response> response = boardService.getPages(cursorId, size);
+        Slice<BoardInfo.Response> response = boardService.getPages(cursorId, size, closed);
         return CustomApiResponse.OK(ResSuccessCode.READ, response);
     }
 
@@ -54,8 +55,10 @@ public class BoardApiController {
     }
 
     @GetMapping("/board/{boardId}/count")
-    public CustomApiResponse<BoardCount.Response> getBoardCount(@PathVariable Long boardId) {
-        BoardCount.Response response = BoardCount.Response.of(voteService.getVoteCount(boardId));
+    public CustomApiResponse<BoardCount.Response> getBoardCount(@PathVariable Long boardId,
+                                                                @AuthenticationPrincipal CustomOAuthUser user) {
+        BoardCount.Response response = new BoardCount.Response(voteService.getVoteCount(boardId),
+                user == null ? null : voteService.getMyFencingType(boardId, user.getName()));
         return CustomApiResponse.OK(ResSuccessCode.READ, response);
     }
 
