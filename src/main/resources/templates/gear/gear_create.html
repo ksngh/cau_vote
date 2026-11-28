@@ -3,16 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <title>장비 추가</title>
+    <title th:text="${gearId != null ? '장비 수정' : '장비 추가'}">장비 추가</title>
     <link rel="stylesheet" th:href="@{/css/header.css}">
     <link rel="stylesheet" th:href="@{/css/gear.css}">
     <link href="/favicon.ico" rel="icon" type="image/x-icon">
 </head>
-<body>
+<body class="club-list">
 <th:block th:replace="~{common/header::headerLayout}"></th:block>
+<main>
+    <h1 th:text="${gearId != null ? '장비 수정' : '장비 추가'}">장비 추가</h1>
 
 <div class="gear-container">
-    <form class="gear-registration" id="gearRegistration">
+    <form class="gear-registration" id="gearRegistration" th:attr="data-gear-id=${gearId}" th:hidden="${gearId != null}">
         <div class="gear-registration-filters">
             <div class="gear-field">
                 <label for="fencingType">종목</label>
@@ -20,6 +22,7 @@
                     <select id="fencingType">
                         <option value="SABRE" selected>사브르</option>
                         <option value="FLUERET">플뢰레</option>
+                        <option value="EPEE">에페</option>
                         <option value="COMMON">공용</option>
                     </select>
                 </div>
@@ -44,11 +47,13 @@
                 <input type="number" id="gearNum" required>
             </div>
 
-            <div class="gear-field" id="gearHandField" hidden>
-                <label for="gearHand" id="gearHandLabel">사용 손</label>
-                <input type="text" id="gearHand" autocomplete="off" aria-describedby="gearHandHint" disabled>
-                <small id="gearHandHint"></small>
-            </div>
+            <fieldset class="gear-hand-field" id="gearHandField" hidden>
+                <legend>사용 손잡이</legend>
+                <div class="gear-hand-choices">
+                    <label><input type="radio" name="handedness" value="LEFT" disabled> 왼손</label>
+                    <label><input type="radio" name="handedness" value="RIGHT" disabled> 오른손</label>
+                </div>
+            </fieldset>
 
             <div class="gear-field" id="gearSizeField" hidden>
                 <label for="gearSize">사이즈</label>
@@ -58,12 +63,16 @@
         </div>
 
         <p class="gear-form-error" id="gearFormError" role="alert"></p>
-        <button class="register-btn" type="submit" id="registerBtn">장비 등록</button>
+        <button class="register-btn" type="submit" id="registerBtn"
+                th:text="${gearId != null ? '수정 저장' : '장비 등록'}">장비 등록</button>
     </form>
 </div>
+    <p id="gear-load-status" role="status"></p>
+    <a href="/gear/manage">장비 관리로 돌아가기</a>
+</main>
 <th:block th:replace="~{common/footer::footerLayout}"></th:block>
 
+<script th:src="@{/js/gear/gear-options.js}"></script>
 <script th:src="@{/js/gear/gear-create.js}"></script>
-<script th:src="@{/js/common/vote-gear-tab.js}"></script>
 </body>
 </html>

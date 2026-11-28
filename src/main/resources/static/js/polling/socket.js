@@ -6,7 +6,8 @@ let inactivityTimer; // 타이머 변수
 
 // WebSocket 연결 설정 함수
 function openWebSocket() {
-    if (typeof stompClient === "undefined" || !stompClient || !stompClient.connected) {
+    if (socket && (socket.readyState === 0 || socket.readyState === 1)) return;
+    if (typeof SockJS !== "undefined" && typeof Stomp !== "undefined") {
         socket = new SockJS("/ws");
         stompClient = Stomp.over(socket);
         stompClient.debug = null; // 로그 비활성화
@@ -26,8 +27,13 @@ function onConnected(frame) {
     stompClient.subscribe('/user/topic/errors', (errorMessage) => {
         const response = JSON.parse(errorMessage.body);
         const errorContent = response.message;
-        alert(errorContent); // 사용자에게 에러 메시지 표시
+        if (notifyVotePage("vote-error", response)) alert(errorContent); // 사용자에게 에러 메시지 표시
     });
+    notifyVotePage("vote-connected");
+}
+
+function notifyVotePage(name, detail) {
+    return window.dispatchEvent(new CustomEvent(name, {detail, cancelable: true}));
 }
 
 // WebSocket 연결 실패 시 실행되는 함수
@@ -40,12 +46,13 @@ function onError(error) {
 // 투표 결과 메시지를 처리하는 함수
 function onVoteResultReceived(messageDTO) {
     const data = JSON.parse(messageDTO.body);
-    alert(data.message);  // 결과 메시지를 사용자에게 알림
+    if (notifyVotePage("vote-result", data)) alert(data.message);  // 결과 메시지를 사용자에게 알림
 }
 
 // 투표 수 업데이트 메시지를 처리하는 함수
 function onVoteCountUpdated(numberDTO) {
     const data = JSON.parse(numberDTO.body);
+    if (!notifyVotePage("vote-count", data)) return;
     const card = document.querySelector(`[data-id="${data.boardId}"]`);
     // card 요소에서 id가 "attendance-number"인 요소를 찾아 텍스트 업데이트
     if (card) {
@@ -75,8 +82,8 @@ function resetInactivityTimer() {
 }
 
 // 투표 요청 전송 함수
-function sendVote(boardId) {
-    const selectedFencingType = document.querySelector('input[name="fencing-type"]:checked').value;
+function sendVote(boardId, sport) {
+    const selectedFencingType = sport ?? document.querySelector('input[name="fencing-type"]:checked').value;
     const attendanceData = {
         fencingType: selectedFencingType  // 선택된 카테고리 정보 추가
     };

@@ -1,212 +1,199 @@
-let cursorId = null;  // 처음에는 null
-let isLoading = false;
-let hasNext = true;   // 다음 페이지가 있는지 여부
+const sections = {ACTIVE:'active-boards', PENDING:'upcoming-boards', INACTIVE:'past-boards'};
+const disciplines = {SABRE:'사브르', FLUERET:'플뢰레', EPEE:'에페'};
+const rows = new Map();
+const more = document.getElementById('more-boards');
+const listStatus = document.getElementById('list-status');
+const personal = document.querySelector('main').hasAttribute('data-personal');
+const boardEndpoint = personal ? '/v2/api/student/board' : '/v2/api/board';
+const createBoard = document.getElementById('create-board');
+let roles, cursor, pending;
+let loading = false, ended = false;
 
-// 초기 데이터 로드
-getCardInfo();
+async function dataAt(path) {
+    const response = await fetch(path, {cache:'no-store'});
+    if (!response.ok) throw new Error(String(response.status));
+    return (await response.json()).data;
+}
 
-window.addEventListener('scroll', handleScroll);
-
-function handleScroll() {
-    if (isLoading || !hasNext) return; // 요청 중이거나 더 이상 데이터가 없으면 실행 X
-    if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 100) {
-        getCardInfo();
+function updateActions(row) {
+    const {el, board, mine, count} = row;
+    const active = board.status === 'ACTIVE';
+    const canVote = roles.includes('USER') || roles.includes('ADMIN');
+    el.querySelector('form').hidden = personal || !(active && canVote && row.ready && !mine);
+    el.querySelector('.receipt').hidden = !mine;
+    el.querySelector('.receipt strong').textContent = mine
+        ? (personal ? '신청 종목 · ' + disciplines[mine] : disciplines[mine] + ' 참석 확정')
+        : '';
+    el.querySelector('.cancel').hidden = !active;
+    el.querySelector('.cancel').disabled = Boolean(pending) || !row.ready;
+    const full = count >= board.limitPeople;
+    const apply = el.querySelector('.apply');
+    apply.disabled = full || Boolean(pending);
+    apply.textContent = full ? '정원이 찼어요' : '참석 신청';
+    if (!personal && count != null) {
+        el.querySelector('.remaining').textContent = active
+            ? ' · ' + Math.max(0, board.limitPeople - count) + '자리 남음'
+            : ' · ' + count + '명 참석';
     }
 }
 
-async function getCardInfo() {
-    if (isLoading) return;
-    isLoading = true;
-
+async function sync(row) {
+    const version = ++row.version;
     try {
-        const response = await fetch(`/v2/api/board?cursorId=${cursorId || ''}&size=10`, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json'
+        const data = await dataAt('/v2/api/board/' + row.board.id + '/count');
+        if (version !== row.version) return;
+        row.count = data.count;
+        row.mine = data.myFencingType;
+        row.ready = true;
+    } catch {
+        if (version !== row.version) return;
+        row.ready = false;
+        row.feedback.textContent = '신청 현황을 불러오지 못했어요. 새로고침해 주세요.';
+    }
+    updateActions(row);
+}
+
+function release(row, message) {
+    if (row !== pending) return;
+    clearTimeout(row.timer);
+    row.feedback.textContent = message;
+    pending = null;
+    rows.forEach(updateActions);
+}
+
+function submit(row, cancelVote) {
+    if (pending) return;
+    if (!stompClient?.connected) {
+        openWebSocket();
+        row.feedback.textContent = '서버에 연결 중이에요. 잠시 후 다시 눌러주세요.';
+        return;
+    }
+    pending = row;
+    row.feedback.textContent = '처리 중…';
+    rows.forEach(updateActions);
+    row.timer = setTimeout(() => {
+        release(row, '응답을 받지 못해 신청 현황을 다시 확인합니다.');
+        sync(row);
+    }, 8000);
+    if (cancelVote) cancel(row.board.id);
+    else sendVote(row.board.id, row.el.querySelector('input:checked').value);
+}
+
+const deadlineFormat = new Intl.DateTimeFormat('ko-KR', {
+    month:'2-digit', day:'2-digit', weekday:'short', hour:'2-digit', minute:'2-digit', hourCycle:'h23'
+});
+
+function addBoard(board) {
+    const el = document.querySelector('#board-row').content.firstElementChild.cloneNode(true);
+    const row = {board, el, feedback:el.querySelector('.feedback'), ready:false, count:null, version:0};
+    const section = document.getElementById(personal ? 'joined-boards' : sections[board.status]);
+    const active = board.status === 'ACTIVE';
+    const upcoming = board.status === 'PENDING';
+    el.dataset.id = board.id;
+    el.querySelector('.title').textContent = board.title;
+    el.querySelector('.description').textContent = board.content;
+    const deadline = upcoming ? board.startDate : board.endDate;
+    el.querySelector('.deadline').textContent = deadlineFormat.format(new Date(deadline)) + (upcoming ? ' 신청 시작' : ' 마감');
+    const form = el.querySelector('form');
+    for (const [value, name] of Object.entries(disciplines)) {
+        const label = document.createElement('label');
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = 'sport-' + board.id;
+        radio.value = value;
+        radio.checked = value === 'SABRE';
+        label.append(radio, name);
+        form.querySelector('fieldset').append(label);
+    }
+    form.onsubmit = event => {event.preventDefault(); submit(row, false);};
+    el.querySelector('.cancel').onclick = () => submit(row, true);
+    el.querySelector('.people').hidden = upcoming;
+    el.querySelector('.people').onclick = () => getModalInfo(board.id);
+    el.querySelector('.login-apply').hidden = personal || !(active && roles.includes('ANONYMOUS'));
+    if (roles.includes('ADMIN')) {
+        const edit = el.querySelector('.edit');
+        edit.hidden = false;
+        edit.href = '/post/' + board.id;
+        const remove = el.querySelector('.delete');
+        remove.hidden = false;
+        remove.onclick = async () => {
+            if (!confirm('이 투표를 삭제할까요?')) return;
+            try {
+                const response = await fetch('/v2/api/board/' + board.id, {method:'DELETE'});
+                if (!response.ok) throw new Error();
+                location.reload();
+            } catch {
+                row.feedback.textContent = '투표를 삭제하지 못했어요.';
             }
-        });
+        };
+    }
+    rows.set(board.id, row);
+    section.append(el);
+    return sync(row);
+}
 
-        if (!response.ok) {
-            throw new Error('투표 데이터를 가져오는데 실패했습니다: ' + response.statusText);
+async function loadPage() {
+    if (ended || loading) return;
+    loading = true;
+    more.disabled = true;
+    try {
+        if (!roles) roles = (await dataAt('/v2/api/auth')).role;
+        if (createBoard) createBoard.hidden = !roles.includes('ADMIN');
+        if (personal && roles.includes('ANONYMOUS')) {
+            listStatus.textContent = '로그인하면 내 투표 내역을 볼 수 있어요.';
+            ended = true;
+            return;
         }
-
-        const cardInfo = await response.json();
-        const cardInfoContents = cardInfo.data.content;
-        // 다음 페이지가 있는지 확인
-        hasNext = cardInfoContents.length === 10; // `size=10`이면, 데이터가 10개일 때만 다음 페이지 가능
-
-        if (cardInfoContents.length === 0) return;
-
-        // 각 아이템에 대해 fetchVoteCount를 병렬로 호출하고, 순서 유지
-        const dataWithCounts = await Promise.all(
-            cardInfoContents.map(async (item) => {
-                const joinNum = await fetchVoteCount(item.id);
-                return { ...item, joinNum }; // joinNum을 포함한 새로운 객체 반환
-            })
-        );
-
-        // 정렬된 데이터에 대해 voteCard 호출
-        dataWithCounts.forEach(item => voteCard(item));
-
-        // 마지막 데이터의 ID를 `cursorId`로 업데이트
-        cursorId = cardInfoContents[cardInfoContents.length - 1].id;
-
-    } catch (error) {
-        console.error('Error:', error);
+        const page = await dataAt(boardEndpoint + '?size=10' + (cursor ? '&cursorId=' + cursor : ''));
+        await Promise.all(page.content.filter(board => !rows.has(board.id)).map(addBoard));
+        cursor = page.content.at(-1)?.id;
+        ended = page.last || !cursor;
+        if (personal) {
+            document.getElementById('empty-history').hidden = !ended || rows.size > 0;
+        } else {
+            const active = document.getElementById('active-boards').childElementCount;
+            document.getElementById('open-count').textContent = ended ? active + '건' : '';
+            document.getElementById('empty-active').hidden = !ended || active > 0;
+            document.getElementById('empty-upcoming').hidden = !ended || document.getElementById('upcoming-boards').childElementCount > 0;
+            document.getElementById('past-section').hidden = !document.getElementById('past-boards').childElementCount;
+        }
+        more.hidden = ended;
+        more.textContent = '더 보기';
+        listStatus.textContent = '';
+    } catch {
+        listStatus.textContent = personal ? '투표 내역을 불러오지 못했어요.' : '훈련 목록을 불러오지 못했어요.';
+        more.hidden = false;
+        more.textContent = '다시 시도';
     } finally {
-        isLoading = false; // 요청 완료 후 상태 초기화
+        more.disabled = false;
+        loading = false;
     }
 }
 
-// 카드 UI 생성
-function voteCard(data) {
-
-    const endDate = new Date(data.endDate);
-    const startDate = new Date(data.startDate);
-
-    let dividerClass = '';
-    let isBlurred = false;
-    let hideButtons = false;
-    let hidePeople = false;
-    let voteInfo = '';
-    const attendanceNum = "참여 인원 : " + data.joinNum + "/" + data.limitPeople;
-
-    if (data.status === "ACTIVE") {
-        dividerClass = 'ongoingVote';
-        voteInfo = "투표 마감일 : " + formatDate(endDate);
-    } else if (data.status === "PENDING") {
-        dividerClass = 'upcomingVote';
-        isBlurred = true;
-        hideButtons = true;
-        hidePeople = true;
-        voteInfo = "투표 예정일 : " + formatDate(startDate);
-    } else {
-        dividerClass = 'finishedVote';
-        isBlurred = true;
-        hideButtons = true;
-        voteInfo = "마감된 투표 입니다.";
-    }
-
-    const card = document.createElement('li');
-    card.className = 'card' + (isBlurred ? ' blurred' : '');
-    card.setAttribute('data-id', data.id);
-    card.setAttribute('onclick', 'toggleContent(this)');
-
-    fetch('/v2/api/auth')
-        .then(response => response.json())
-        .then(authInfo => {
-            const roles = new Set(authInfo.data.role)
-
-            if (roles.has("ADMIN")) {
-                card.innerHTML = `
-                    <h3 style="display: inline;">${data.title}</h3>
-                    <p>${voteInfo}</p>
-                    <p id="attendance-number">${attendanceNum}</p>
-                    <div class="content" id="card-content">
-                        <p class="vote">${data.content}</p>
-                            <div id="category-selection" style="${hideButtons ? 'display:none;' : ''} margin-bottom:15px" onclick="event.stopPropagation();">
-                                <label style="margin: 5px">
-                                    <input type="radio" name="fencing-type" value="SABRE" checked>사브르
-                                </label>
-                                <label style="margin: 5px">
-                                    <input type="radio" name="fencing-type" value="FLUERET">플러레
-                                </label>
-                                <label style="margin: 5px">
-                                    <input type="radio" name="fencing-type" value="EPEE">에페
-                                </label>
-                            </div>
-                        <button onclick=sendVote("${data.id}") style="${hideButtons ? 'display:none;' : ''}">참석</button>
-                        <button onclick=cancel("${data.id}") style="${hideButtons ? 'display:none;' : ''}">취소</button>
-                        <button onclick=openVoteModal("${data.id}") style="${hidePeople ? 'display:none;' : ''}">참여 인원</button>
-                        <button onclick=deleteBoard('${data.id}')>삭제</button>
-                        <button onclick=updateBoard('${data.id}')>수정</button>
-                    </div>
-                `;
-            } else if(roles.has("USER")){
-                card.innerHTML = `
-                    <h3 style="display: inline;">${data.title}</h3>
-                    <p>${voteInfo}</p>
-                    <p id="attendance-number">${attendanceNum}</p>
-                    <div class="content" id="card-content">
-                        <p class="vote">${data.content}</p>
-                            <div id="category-selection" style="${hideButtons ? 'display:none;' : ''} margin-bottom:15px" onclick="event.stopPropagation();">
-                                <label style="margin: 5px">
-                                    <input type="radio" name="fencing-type" value="SABRE" checked>사브르
-                                </label>
-                                <label style="margin: 5px">
-                                    <input type="radio" name="fencing-type" value="FLUERET">플러레
-                                </label>
-                                <label style="margin: 5px">
-                                    <input type="radio" name="fencing-type" value="EPEE">에페
-                                </label>
-                            </div>
-                        <button onclick=sendVote("${data.id}") style="${hideButtons ? 'display:none;' : ''}">참석</button>
-                        <button onclick=cancel("${data.id}") style="${hideButtons ? 'display:none;' : ''}">취소</button>
-                        <button onclick=openVoteModal("${data.id}") style="${hidePeople ? 'display:none;' : ''}">참여 인원</button>
-                    </div>
-                `;
-            }else{
-                card.innerHTML = `
-                    <h3 style="display: inline;">${data.title}</h3>
-                    <p>${voteInfo}</p>
-                    <p id="attendance-number">${attendanceNum}</p>
-                    <div class="content" id="card-content">
-                        <p class="vote">${data.content}</p>
-                       
-                        <button onclick=openVoteModal("${data.id}") style="${hidePeople ? 'display:none;' : ''}">참여 인원</button>
-                    </div>
-                `;
-            }
-        })
-        .catch(error => console.error('Error fetching user status:', error));
-
-    document.getElementById(dividerClass).appendChild(card);
-}
-
-// 개별 투표의 참여 인원 수 가져오기
-async function fetchVoteCount(boardId) {
-    try {
-        const response = await fetch(`/v2/api/board/${boardId}/count`);
-        if (!response.ok) {
-            throw new Error('Network response was not ok');
-        }
-        const countInfo = await response.json();
-        return countInfo.data.count;
-    } catch (error) {
-        console.error('인원 수를 불러오는데 실패하였습니다.', error);
-        return 0; // 기본값 반환
-    }
-}
-
-// 날짜 포맷 변환
-function formatDate(date) {
-    const year = date.getFullYear();
-    const month = date.getMonth() + 1;
-    const day = date.getDate();
-    const hours = date.getHours();
-    const minutes = date.getMinutes().toString().padStart(2, '0');
-    return `${year}년 ${month}월 ${day}일 ${hours}시 ${minutes}분`;
-}
-
-function updateBoard(id) {
-    window.location.href = `/post/${id}`;
-}
-
-async function deleteBoard(boardId) {
-    if (!confirm("투표를 삭제하시겠습니까?")) return;
-    try {
-        const response = await fetch(`/v2/api/board/${boardId}`, { method: "DELETE" });
-        if (!response.ok) throw new Error("삭제 실패");
-        alert("투표가 삭제되었습니다.");
+window.addEventListener('vote-count', event => {
+    event.preventDefault();
+    const row = rows.get(event.detail.boardId);
+    if (row) {row.count = event.detail.count; updateActions(row);}
+});
+window.addEventListener('vote-connected', () => rows.forEach(sync));
+window.addEventListener('vote-result', async event => {
+    event.preventDefault();
+    const row = rows.get(event.detail.boardId);
+    if (!row) return;
+    await sync(row);
+    if (personal && row === pending && row.ready && !row.mine) {
         location.reload();
-    } catch (error) {
-        console.error("삭제 중 오류 발생:", error);
-        alert("삭제 중 오류가 발생했습니다.");
+        return;
     }
-}
-
-// 카드 내용 토글
-function toggleContent(card) {
-    const content = card.querySelector('.content');
-    content.style.display = (content.style.display === 'block') ? 'none' : 'block';
-}
+    release(row, row.ready ? '' : row.feedback.textContent);
+});
+window.addEventListener('vote-error', event => {
+    event.preventDefault();
+    if (pending) {
+        const row = pending;
+        release(row, event.detail.message);
+        sync(row);
+    }
+});
+more.onclick = loadPage;
+loadPage();

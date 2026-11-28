@@ -35,7 +35,10 @@ public class RentalGearServiceImpl implements RentalGearService {
     public void create(Long gearId, String email) {
         Student student = studentService.getByEmail(email);
         validateLateFee(student);
-        Gear gear = gearService.getById(gearId);
+        Gear gear = gearService.getByIdForUpdate(gearId);
+        if (gear.getStatus() != GearStatus.AVAILABLE) {
+            throw new CustomApiException(ResErrorCode.BAD_REQUEST, "대여할 수 없는 장비입니다.");
+        }
         gear.rental();
         RentalGear rentalGear = RentalGear.of(student, gear);
         rentalGearRepository.save(rentalGear);
@@ -44,7 +47,7 @@ public class RentalGearServiceImpl implements RentalGearService {
     @Override
     @Transactional
     public void returnGear(Long gearId, String email) {
-        Gear gear = gearService.getById(gearId);
+        Gear gear = gearService.getByIdForUpdate(gearId);
         Student student = studentService.getByEmail(email);
         validateRentalStatus(gear);
         RentalGear rentalGear = getByStudentAndGear(student, gear);

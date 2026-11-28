@@ -2,46 +2,58 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <link href="/favicon.ico" rel="icon">
-    <title>중앙가르드 장비 대여</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${management == true ? '중앙가르드 장비 관리' : '중앙가르드 장비 대여'}">중앙가르드 장비 대여</title>
     <link rel="stylesheet" th:href="@{/css/header.css}">
-    <link rel="stylesheet" th:href="@{/css/gear.css}">
+    <link rel="stylesheet" th:href="@{/css/club-list.css}">
+    <link href="/favicon.ico" rel="icon">
 </head>
-<body>
-
+<body class="club-list">
 <th:block th:replace="~{common/header::headerLayout}"></th:block>
-<div class="gear-container gear-catalog">
-    <div class="search-bar">
-        <div class="custom-select">
-            <select id="fencingType" aria-label="종목">
+<main th:attr="data-management=${management == true ? 'true' : null}">
+    <div class="line">
+        <h1 th:text="${management == true ? '장비 관리' : '장비 대여'}">장비 대여</h1>
+        <a th:if="${management == true}" id="register-equipment" href="/gear/new">장비 추가</a>
+    </div>
+    <form id="gear-filters" class="filters">
+        <label class="filter">종목
+            <select id="fencingType">
                 <option value="SABRE" selected>사브르</option>
                 <option value="FLUERET">플뢰레</option>
+                <option th:if="${management == true}" value="EPEE">에페</option>
                 <option value="COMMON">공용</option>
             </select>
+        </label>
+        <label class="filter">장비 종류
+            <select id="gearType"></select>
+        </label>
+        <button class="apply" id="searchBtn" type="submit">검색</button>
+    </form>
+    <section aria-labelledby="equipment-heading">
+        <h2 id="equipment-heading" class="section-title">장비 목록</h2>
+        <div id="gear-list"></div>
+        <p id="gear-status" class="feedback" role="status"></p>
+    </section>
+</main>
+<template id="gear-row">
+    <article class="list-row equipment-row">
+        <div class="equipment-info">
+            <h3 class="row-title"></h3>
+            <p class="row-meta specifications"></p>
+            <p class="row-meta rental-info" hidden></p>
         </div>
-
-        <div class="custom-select">
-            <select id="gearType" aria-label="장비 종류">
-                <option value="MASK" selected>마스크</option>
-                <option value="SWORD">검</option>
-                <option value="GLOVE">장갑</option>
-                <option value="METAL">메탈 자켓</option>
-            </select>
+        <div class="tools equipment-actions">
+            <button th:unless="${management == true}" class="loan-action" type="button" hidden></button>
+            <th:block th:if="${management == true}">
+                <a class="edit">수정</a>
+                <button class="remove" type="button">삭제</button>
+            </th:block>
         </div>
-
-        <button class="search-btn" id="searchBtn">검색</button>
-    </div>
-
-    <div class="gear-list"></div>
-</div>
-
+        <p class="feedback" role="status"></p>
+    </article>
+</template>
 <th:block th:replace="~{common/footer::footerLayout}"></th:block>
-
+<script th:src="@{/js/gear/gear-options.js}"></script>
 <script th:src="@{/js/gear/gear-get-info.js}"></script>
-<script th:src="@{/js/common/vote-gear-tab.js}"></script>
 </body>
 </html>
-
-
-

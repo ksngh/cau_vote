@@ -47,9 +47,6 @@ function rendering() {
         })
         .then(info => {
             const data =info.data;
-            const defaultTitle = data.title;
-            const defaultContent = data.content;
-            const defaultLimitPeople = data.limitPeople;
             const defaultStartDate = formatDateToLocal(data.startDate);
             const defaultEndDate = formatDateToLocal(data.endDate);
 
@@ -58,28 +55,31 @@ function rendering() {
 
             // 동적 HTML 내용
             const htmlContent = `
-                <h1>투표 수정</h1>
-                <label for="title">제목:</label>
-                <input type="text" id="title" name="title" value="${defaultTitle}" required><br><br>
+                <label for="title">제목</label>
+                <input type="text" id="title" name="title" required>
 
-                <label for="content">내용:</label>
-                <textarea id="content" name="content" required>${defaultContent}</textarea><br><br>
+                <label for="content">내용</label>
+                <textarea id="content" name="content" required></textarea>
 
-                <label for="limitPeople">참여 인원 제한:</label>
-                <input type="number" id="limitPeople" name="limitPeople" value="${defaultLimitPeople}" required><br><br>
+                <label for="limitPeople">참여 인원 제한</label>
+                <input type="number" id="limitPeople" name="limitPeople" required>
 
-                <label for="startDate">시작 날짜:</label>
-                <input type="datetime-local" id="startDate" name="startDate" value="${defaultStartDate}" required><br><br>
+                <label for="startDate">시작 날짜</label>
+                <input type="datetime-local" id="startDate" name="startDate" required>
 
-                <label for="endDate">마감 날짜:</label>
-                <input type="datetime-local" id="endDate" name="endDate" value="${defaultEndDate}" required><br><br>
-                    <div style="text-align: right; margin-right: 15px">
-                <button id="update-poll" type="button">수정</button>
-                </div>
+                <label for="endDate">마감 날짜</label>
+                <input type="datetime-local" id="endDate" name="endDate" required>
+
+                <button id="update-poll" type="button" class="form-primary">수정</button>
             `;
 
             // pollContainer에 HTML 내용 추가
             pollContainer.innerHTML = htmlContent;
+            pollContainer.querySelector("#title").value = data.title;
+            pollContainer.querySelector("#content").value = data.content;
+            pollContainer.querySelector("#limitPeople").value = data.limitPeople;
+            pollContainer.querySelector("#startDate").value = defaultStartDate;
+            pollContainer.querySelector("#endDate").value = defaultEndDate;
 
             // 수정 버튼 클릭 이벤트 리스너 추가
             const button = document.getElementById("update-poll");

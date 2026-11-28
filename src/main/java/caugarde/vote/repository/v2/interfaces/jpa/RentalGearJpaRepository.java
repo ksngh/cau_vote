@@ -18,5 +18,4 @@ public interface RentalGearJpaRepository extends JpaRepository<RentalGear, Long>
 
     List<RentalGear> findByStudentAndReturnedAtIsNull(Student student);
 
-    void deleteAllByGear(Gear gear);
 }

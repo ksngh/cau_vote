@@ -1,0 +1,82 @@
+name: cau-vote-test
+
+services:
+  app:
+    build:
+      context: ./build/libs
+      dockerfile_inline: |
+        FROM eclipse-temurin:21-jdk
+        COPY vote-0.0.1-SNAPSHOT.jar /app/vote.jar
+    command:
+      - sh
+      - -ec
+      - |
+        key=/var/lib/vote-auth/signing-key
+        if [ ! -s "$$key" ]; then
+          (umask 077 && cat /proc/sys/kernel/random/uuid > "$$key.tmp")
+          mv "$$key.tmp" "$$key"
+        fi
+        JWT_SECRET="$$(cat "$$key")"
+        export JWT_SECRET
+        exec java -jar /app/vote.jar
+    environment:
+      TZ: Asia/Seoul
+      SPRING_PROFILES_ACTIVE: local
+      SPRING_DATASOURCE_URL: jdbc:mariadb://db:3306/vote_test
+      SPRING_DATASOURCE_USERNAME: vote_test
+      SPRING_DATASOURCE_PASSWORD: local-test-only
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_KAKAO_CLIENTID: local-test
+      SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_KAKAO_CLIENTSECRET: local-test
+      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KAKAO_AUTHORIZATIONURI: http://localhost:18080/authorize
+      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KAKAO_TOKENURI: http://test-login:8081/token
+      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KAKAO_USERINFOURI: http://test-login:8081/user
+      SPRING_SQL_INIT_MODE: always
+      SPRING_SQL_INIT_DATA_LOCATIONS: file:/fixtures/student.sql
+    volumes:
+      - ./local-test/student.sql:/fixtures/student.sql:ro
+      - test-auth:/var/lib/vote-auth
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      test-login:
+        condition: service_started
+
+  test-login:
+    image: python:3.13-alpine
+    command: ["python", "-B", "/fixtures/login.py"]
+    volumes:
+      - ./local-test/login.py:/fixtures/login.py:ro
+    ports:
+      - "127.0.0.1:18080:8080"
+
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: vote_test
+      MARIADB_USER: vote_test
+      MARIADB_PASSWORD: local-test-only
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - test-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  test-db:
+  test-auth:

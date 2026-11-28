@@ -147,7 +147,39 @@ select:focus {
     min-width: 0;
 }
 
-.gear-registration input,
+.gear-hand-field {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.gear-hand-field legend {
+    margin-bottom: 6px;
+    padding: 0;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.gear-hand-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 16px;
+}
+
+.gear-hand-choices label {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+}
+
+.gear-hand-choices input {
+    accent-color: #226553;
+}
+
+.gear-registration input:not([type="radio"]),
 .gear-registration select {
     box-sizing: border-box;
     width: 100%;
@@ -413,4 +445,73 @@ tr:hover {
     max-width: 400px; /* 최대 너비 제한 */
     margin-left: auto; /* 가운데 정렬 */
     margin-right: auto; /* 가운데 정렬 */
+}
+
+.club-list .gear-registration {
+    width: 100%;
+    max-width: none;
+    padding: 16px 0 0;
+    border: 0;
+    border-top: 1px solid #daddde;
+    border-radius: 0;
+}
+
+.club-list .register-btn {
+    background: #273538;
+    color: #fff;
+    box-shadow: none;
+}
+
+.club-list .register-btn:hover:not(:disabled) {
+    background: #35494d;
+}
+
+.club-list .personal-gear .gear-list {
+    width: 100%;
+    margin: 12px 0 0;
+    font-family: inherit;
+}
+
+.club-list .personal-gear .gear-card {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: 12px 0;
+    margin: 0;
+    border: 0;
+    border-top: 1px solid #daddde;
+    border-radius: 0;
+}
+
+.club-list .personal-gear .gear-info {
+    flex: 1 1 190px;
+}
+
+.club-list .personal-gear .gear-status {
+    margin: 3px 0 0;
+    color: #62696d;
+}
+
+.club-list .personal-gear .button-container {
+    flex: 0 0 auto;
+}
+
+.club-list .personal-gear .return-button {
+    min-height: 44px;
+    padding-inline: 12px;
+    border: 1px solid #cdd1d1;
+    border-radius: 6px;
+    background: white;
+    color: #22292d;
+}
+
+.club-list #lateFeeContainer {
+    margin: 14px 0 0;
+    padding: 0;
+    color: #62696d;
+    font-size: 14px;
+    text-align: left;
+}
+
+.club-list #lateFeeContainer:empty {
+    display: none;
 }

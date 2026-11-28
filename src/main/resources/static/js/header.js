@@ -1,133 +1,65 @@
-// 모달 요소
-const loginBtn = document.getElementById("loginBtn");
-const closeBtn = document.getElementById("closeBtn");
+(() => {
+    const header = document.querySelector(".club-header");
+    const dialog = document.getElementById("account-menu");
+    const trigger = document.getElementById("account-trigger");
+    const currentPath = location.pathname.replace(/\/$/, "") || "/";
+    let primaryPath = currentPath;
+    if (/^\/post(?:\/|$)/.test(currentPath)) primaryPath = "/";
+    if (currentPath === "/gear/status" || currentPath === "/gear/history") primaryPath = "/gear";
 
-// 로그인 버튼 클릭 시 모달 열기
-loginBtn.onclick = function () {
-    window.location.href="/oauth2/authorization/kakao";
-}
+    header.querySelectorAll(".club-tabs a, .account-section a").forEach(link => {
+        const activePath = link.closest(".club-tabs") ? primaryPath : currentPath;
+        if (link.pathname === activePath) link.setAttribute("aria-current", "page");
+    });
 
+    trigger.onclick = () => dialog.showModal();
+    document.getElementById("account-close").onclick = () => dialog.close();
 
-function checkUserStatus() {
-    fetch('/v2/api/auth')
-        .then(response => response.json())
-        .then(authInfo => {
-            const roles = new Set(authInfo.data.role)
-            if (!roles.has("ANONYMOUS")) {
-                // 로그인한 경우 햄버거 버튼 표시
-                const nav = document.getElementById('nav-header');
+    let startedOutside = false;
+    dialog.addEventListener("pointerdown", event => {
+        startedOutside = event.target === dialog && isOutside(event);
+    });
+    dialog.addEventListener("click", event => {
+        if (startedOutside && event.target === dialog && isOutside(event)) dialog.close();
+        startedOutside = false;
+    });
+    function isOutside(event) {
+        const bounds = dialog.getBoundingClientRect();
+        return event.clientX < bounds.left || event.clientX > bounds.right
+            || event.clientY < bounds.top || event.clientY > bounds.bottom;
+    }
 
-                nav.insertAdjacentHTML('beforeend', `
-                    <button class="menu-trigger">
-                        <span></span>
-                        <span></span>
-                        <span></span>
-                    </button>
-                `);
+    const logout = document.getElementById("account-logout");
+    logout.onclick = async () => {
+        logout.disabled = true;
+        const status = document.getElementById("account-status");
+        status.textContent = "";
+        try {
+            const response = await fetch("/v2/api/logout", {method: "POST"});
+            if (!response.ok) throw new Error(String(response.status));
+            location.assign("/");
+        } catch {
+            status.textContent = "로그아웃하지 못했어요. 다시 시도해 주세요.";
+            logout.disabled = false;
+        }
+    };
 
-                const menuTrigger = nav.querySelector('.menu-trigger');
-                menuTrigger.addEventListener('click', function (event) {
-                    event.preventDefault(); // 링크의 기본 동작 방지
-                    const menu = document.getElementById('menu');
-                    if (roles.has("USER")) {
-                        menu.innerHTML = ` 
-                            <div class="menu-header">
-                                <button class="close-menu" id="close-menu">&times;</button>
-                            </div>
-                            <li class="has-submenu">
-                                <a href="#" id="my-menu-toggle">마이 페이지</a>
-                                <ul class="submenu" id="my-submenu">
-                                    <li style="margin-top: 15px; padding-left: 5px;"><a href="/mypage/vote">투표 내역</a></li>
-                                    <li style="padding-left: 5px;"><a href="/mypage/gear">대여 장비</a></li>
-                                </ul>
-                            </li>
-                            <li><a href="#" onclick="logout()">로그아웃</a></li>`
-                    } else if (roles.has("ADMIN")) {
-                        menu.innerHTML = `
-                            <div class="menu-header">
-                                <button class="close-menu" id="close-menu">&times;</button>
-                            </div>
-                            <li class="has-submenu">
-                                <a href="#" id="my-menu-toggle">마이 페이지</a>
-                                <ul class="submenu" id="my-submenu">
-                                    <li style="margin-top: 15px; padding-left: 5px;"><a href="/mypage/vote">투표 내역</a></li>
-                                    <li style="padding-left: 5px;"><a href="/mypage/gear">대여 장비</a></li>
-                                </ul>
-                            </li>
-                            <li class="has-submenu">
-                                <a href="#" id="admin-menu-toggle">관리자 메뉴</a>
-                                <ul class="submenu" id="admin-submenu">
-                                    <li style="margin-top: 15px; padding-left: 5px;"><a href="/post">투표 생성</a></li>
-                                    <li style="padding-left: 5px;"><a href="/gear/new">장비 추가</a></li>
-                                    <li style="padding-left: 5px;"><a href="/gear/status">대여 현황</a></li>
-                                    <li style="padding-left: 5px;"><a href="/gear/history">대여 기록</a></li>
-                                    <li style="padding-left: 5px;"><a href="/admin/student">부원 관리</a></li>
-                                </ul>
-                            </li>
-                            <li><a href="#" onclick="logout()">로그아웃</a></li>`
-                        document.getElementById("admin-menu-toggle").addEventListener("click", function(event) {
-                            event.preventDefault();  // 기본 링크 동작 방지
-                            document.getElementById("admin-submenu").classList.toggle("show");
-                        });
-                    }else if (roles.has("PENDING_USER")){
-                        window.location.href="/sign-up"
-                    }
-                    const menuContainer = document.querySelector('.menu');
-                    menuContainer.classList.toggle('active'); // 메뉴의 활성화 상태 토글
-
-                    const overlay = document.getElementById('overlay');
-                    overlay.classList.toggle('active');
-
-
-
-                    document.getElementById("my-menu-toggle").addEventListener("click", function(event) {
-                        event.preventDefault();  // 기본 링크 동작 방지
-                        document.getElementById("my-submenu").classList.toggle("show");
-                    });
-
-                    const closeMenuButton = document.getElementById('close-menu');
-                    closeMenuButton.addEventListener('click', function () {
-                        menuContainer.classList.remove('active'); // 메뉴 비활성화
-                        overlay.classList.remove('active'); // 오버레이 비활성화
-                    });
-
-                    document.addEventListener('click', function (event) {
-                        if (menuContainer.classList.contains('active') && !menuContainer.contains(event.target) && !menuTrigger.contains(event.target)) {
-                            menuContainer.classList.remove('active'); // 메뉴 비활성화
-                            overlay.classList.remove('active'); // 오버레이 비활성화
-                        }
-                    });
-                });
-
-                // 햄버거 버튼을 nav에 추가
-                loginBtn.style.display = 'none';
-            } else {
-                // 로그인하지 않은 경우 로그인 버튼 표시
-                loginBtn.style.display = 'block';
-            }
-        })
-        .catch(error => console.error('Error fetching user status:', error));
-}
-
-document.addEventListener('DOMContentLoaded', (event) => {
-    checkUserStatus();
-});
-
-function logout() {
-    fetch('/v2/api/logout',{
-        method:'POST',
-        credentials:'include'
-    })
+    fetch("/v2/api/auth")
         .then(response => {
-            alert("정상적으로 로그아웃 되었습니다.");
-            window.location.href = "/";
+            if (!response.ok) throw new Error(String(response.status));
+            return response.json();
         })
-        .catch(error => {
-            console.error("로그아웃 중 오류가 발생했습니다.", error);
-        });
-}
-
-
-
-
-
+        .then(({data}) => {
+            const roles = data.role;
+            const admin = roles.includes("ADMIN");
+            if (roles.includes("PENDING_USER") && currentPath !== "/sign-up") {
+                document.getElementById("loginBtn").href = "/sign-up";
+                document.getElementById("loginBtn").textContent = "가입 계속하기";
+            }
+            if (!(admin || roles.includes("USER"))) return;
+            document.getElementById("account-admin").hidden = !admin;
+            document.getElementById("loginBtn").hidden = true;
+            trigger.hidden = false;
+        })
+        .catch(error => console.error("계정 메뉴를 불러오지 못했어요.", error));
+})();

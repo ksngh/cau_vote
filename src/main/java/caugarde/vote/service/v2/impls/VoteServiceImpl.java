@@ -7,6 +7,7 @@ import caugarde.vote.model.dto.vote.VoteInfo;
 import caugarde.vote.model.entity.Board;
 import caugarde.vote.model.entity.Student;
 import caugarde.vote.model.entity.Vote;
+import caugarde.vote.model.enums.FencingType;
 import caugarde.vote.model.entity.cached.VoteParticipants;
 import caugarde.vote.model.enums.BoardStatus;
 import caugarde.vote.repository.v2.interfaces.VoteRepository;
@@ -31,6 +32,12 @@ public class VoteServiceImpl implements VoteService {
     private final StudentService studentService;
     private final VoteParticipantsService voteParticipantsService;
     private final VoteParticipantsRepository voteParticipantsRepository;
+
+    @Override
+    @Transactional(readOnly = true)
+    public FencingType getMyFencingType(Long boardId, String email) {
+        return voteRepository.findMyFencingType(boardId, email).orElse(null);
+    }
 
     @Override
     @Transactional

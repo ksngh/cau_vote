@@ -54,8 +54,10 @@ public class BoardApiController {
     }
 
     @GetMapping("/board/{boardId}/count")
-    public CustomApiResponse<BoardCount.Response> getBoardCount(@PathVariable Long boardId) {
-        BoardCount.Response response = BoardCount.Response.of(voteService.getVoteCount(boardId));
+    public CustomApiResponse<BoardCount.Response> getBoardCount(@PathVariable Long boardId,
+                                                                @AuthenticationPrincipal CustomOAuthUser user) {
+        BoardCount.Response response = new BoardCount.Response(voteService.getVoteCount(boardId),
+                user == null ? null : voteService.getMyFencingType(boardId, user.getName()));
         return CustomApiResponse.OK(ResSuccessCode.READ, response);
     }
 

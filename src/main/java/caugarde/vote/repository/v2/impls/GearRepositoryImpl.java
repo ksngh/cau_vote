@@ -1,7 +1,5 @@
 package caugarde.vote.repository.v2.impls;
 
-import caugarde.vote.common.exception.api.CustomApiException;
-import caugarde.vote.common.response.ResErrorCode;
 import caugarde.vote.model.dto.gear.GearInfo;
 import caugarde.vote.model.entity.Gear;
 import caugarde.vote.model.entity.QGear;
@@ -9,7 +7,6 @@ import caugarde.vote.model.enums.FencingType;
 import caugarde.vote.model.enums.GearType;
 import caugarde.vote.repository.v2.interfaces.GearRepository;
 import caugarde.vote.repository.v2.interfaces.jpa.GearJpaRepository;
-import caugarde.vote.repository.v2.interfaces.jpa.RentalGearJpaRepository;
 import com.querydsl.core.types.Projections;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import lombok.RequiredArgsConstructor;
@@ -24,7 +21,6 @@ public class GearRepositoryImpl implements GearRepository {
 
     private static final QGear qGear = QGear.gear;
     private final GearJpaRepository gearJpaRepository;
-    private final RentalGearJpaRepository rentalGearJpaRepository;
     private final JPAQueryFactory queryFactory;
 
     @Override
@@ -48,7 +44,8 @@ public class GearRepositoryImpl implements GearRepository {
                 .from(qGear)
                 .where(
                         qGear.gearType.eq(gearType),
-                        qGear.fencingType.eq(fencingType)
+                        qGear.fencingType.eq(fencingType),
+                        qGear.deletedAt.isNull()
                 )
                 .orderBy(qGear.num.asc())
                 .fetch();
@@ -57,14 +54,12 @@ public class GearRepositoryImpl implements GearRepository {
 
     @Override
     public Optional<Gear> findById(Long id) {
-        return gearJpaRepository.findById(id);
+        return gearJpaRepository.findByIdAndDeletedAtIsNull(id);
     }
 
     @Override
-    public void deleteById(Long id) {
-        Gear gear = findById(id).orElseThrow(() -> new CustomApiException(ResErrorCode.BAD_REQUEST, "존재하지 않는 장비입니다."));
-        rentalGearJpaRepository.deleteAllByGear(gear);
-        gearJpaRepository.deleteById(id);
+    public Optional<Gear> findByIdForUpdate(Long id) {
+        return gearJpaRepository.findByIdForUpdate(id);
     }
 
 

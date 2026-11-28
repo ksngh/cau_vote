@@ -7,6 +7,7 @@ import caugarde.vote.model.dto.gear.GearInfo;
 import caugarde.vote.model.dto.gear.GearUpdate;
 import caugarde.vote.model.entity.Gear;
 import caugarde.vote.model.enums.FencingType;
+import caugarde.vote.model.enums.GearHand;
 import caugarde.vote.model.enums.GearStatus;
 import caugarde.vote.model.enums.GearType;
 import caugarde.vote.repository.v2.interfaces.GearRepository;
@@ -31,17 +32,21 @@ public class GearServiceImpl implements GearService {
 
     @Override
     public void create(GearCreate.Request request) {
-        boolean needsHand = switch (request.getGearType()) {
+        validateHandedness(request.getGearType(), request.getHandedness());
+        gearRepository.save(Gear.from(request, normalizeSize(request.getGearType(), request.getSize())));
+    }
+
+    private void validateHandedness(GearType gearType, GearHand handedness) {
+        boolean needsHand = switch (gearType) {
             case SWORD, GLOVE, METAL, UNIFORM_TOP, UNIFORM_BOTTOM, INNER_PROTECTOR -> true;
             default -> false;
         };
-        if (needsHand && request.getHandedness() == null) {
+        if (needsHand && handedness == null) {
             throw new CustomApiException(ResErrorCode.BAD_REQUEST, "왼손 또는 오른손을 입력해 주세요.");
         }
-        if (!needsHand && request.getHandedness() != null) {
+        if (!needsHand && handedness != null) {
             throw new CustomApiException(ResErrorCode.BAD_REQUEST, "이 장비에는 사용 손을 입력할 수 없습니다.");
         }
-        gearRepository.save(Gear.from(request, normalizeSize(request.getGearType(), request.getSize())));
     }
 
     private String normalizeSize(GearType gearType, String input) {
@@ -80,22 +85,39 @@ public class GearServiceImpl implements GearService {
     }
 
     @Override
+    public Gear getByIdForUpdate(Long id) {
+        return gearRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new CustomApiException(ResErrorCode.NOT_FOUND, "해당하는 장비가 없습니다."));
+    }
+
+    @Override
     @Transactional
     public void update(Long id, GearUpdate.Request request) {
-        getById(id).update(request);
+        Gear gear = getByIdForUpdate(id);
+        GearType type = request.getGearType();
+        boolean sameType = type == gear.getGearType();
+
+        GearHand handedness = request.getHandedness();
+        if (sameType && handedness == null) {
+            handedness = gear.getHandedness();
+        } else {
+            validateHandedness(type, handedness);
+        }
+
+        String size = sameType && request.getSize() == null
+                ? gear.getSize()
+                : normalizeSize(type, request.getSize());
+        gear.update(request, handedness, size);
     }
 
     @Override
     @Transactional
     public void delete(Long id) {
-        validateRental(id);
-        gearRepository.deleteById(id);
-    }
-
-    private void validateRental(Long id) {
-        if (getById(id).getStatus().equals(GearStatus.IN_USE)) {
+        Gear gear = getByIdForUpdate(id);
+        if (gear.getStatus() == GearStatus.IN_USE) {
             throw new CustomApiException(ResErrorCode.BAD_REQUEST, "현재 대여중인 장비입니다.");
         }
+        gear.markDeleted();
     }
 
 

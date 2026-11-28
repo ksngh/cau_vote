@@ -1,36 +1,214 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap');
+html {
+    background: #fff;
+    color-scheme: light;
+}
 
-body {
-    font-family: "Montserrat", sans-serif;
-    font-optical-sizing: auto;
-    font-style: normal;
-    max-width: 800px; /* 최대 너비 설정 */
+body.club-list {
+    max-width: 650px;
     margin: 0 auto;
+    background: #fff;
+    color: #22292d;
+    font: 15px/1.5 "Inter", system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+    word-break: keep-all;
 }
 
-.card {
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    margin: 10px;
-    padding: 15px;
+.club-list *, .club-list *::before, .club-list *::after {
+    box-sizing: border-box;
+}
+
+.club-list [hidden] {
+    display: none !important;
+}
+
+.club-list button, .club-list a {
+    font: inherit;
+    color: inherit;
+}
+
+.club-list button {
     cursor: pointer;
-    transition: background-color 0.3s;
 }
 
-.card:hover {
-    background-color: #f0f0f0;
+.club-list button:disabled {
+    cursor: default;
 }
 
-.content {
+.club-list :focus-visible {
+    outline: 2px solid #226553;
+    outline-offset: 3px;
+}
+
+.club-list main {
+    padding: 22px 20px 0;
+}
+
+.club-list h1 {
+    margin: 0;
+    font-size: 28px;
+    line-height: 1.25;
+    letter-spacing: -.065em;
+}
+
+.club-list footer {
+    color: #62696d;
+    font-size: 12px;
+}
+
+.club-brand-row {
+    display: flex;
+    min-height: 52px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 20px;
+}
+
+.club-header .club-brand {
+    font-weight: 750;
+    letter-spacing: -.04em;
+    text-decoration: none;
+}
+
+.club-header .club-account {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.club-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding-inline: 20px;
+    border-bottom: 1px solid #daddde;
+}
+
+.club-tabs a {
+    display: grid;
+    min-height: 46px;
+    place-items: center;
+    padding: 6px 2px;
+    border-bottom: 2px solid transparent;
+    color: #62696d;
+    font-size: 14px;
+    font-weight: 550;
+    text-align: center;
+    text-decoration: none;
+}
+
+.club-tabs a[aria-current="page"] {
+    border-color: #226553;
+    color: #226553;
+    font-weight: 750;
+}
+
+html:has(.account-menu[open]) {
+    overflow: hidden;
+}
+
+.account-menu {
+    width: min(380px, calc(100% - 36px));
+    max-height: calc(100% - 36px);
+    margin: auto;
+    padding: 18px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid #daddde;
+    border-radius: 14px;
+    background: #fff;
+    color: #22292d;
+}
+
+.account-menu::backdrop {
+    background: rgb(25 34 37 / 38%);
+}
+
+.account-menu-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.account-menu .account-menu-heading h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.account-menu button {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.account-menu #account-close {
+    min-width: 44px;
+    font-size: 23px;
+}
+
+.account-menu .account-section, .account-menu #account-logout {
+    width: 100%;
+    border-top: 1px solid #daddde;
+    text-align: left;
+}
+
+.account-section summary {
+    display: flex;
+    min-height: 46px;
+    align-items: center;
+    justify-content: space-between;
+    list-style: none;
+    cursor: pointer;
+    font-weight: 650;
+}
+
+.account-section summary::-webkit-details-marker {
     display: none;
-    margin-top: 10px;
-    padding: 10px;
-    background-color: #f9f9f9;
-    border: 1px solid #ddd;
-    border-radius: 5px;
 }
 
-/* 모달 배경 스타일 */
+.account-section summary::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    margin-right: 5px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg);
+}
+
+.account-section[open] summary::after {
+    transform: rotate(225deg);
+}
+
+.account-section ul {
+    margin: 0 0 8px;
+    padding: 0 0 0 14px;
+    list-style: none;
+    border-left: 1px solid #daddde;
+}
+
+.account-section a {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.account-section [aria-current="page"] {
+    color: #226553;
+    font-weight: 700;
+}
+
+.account-menu #account-status:empty {
+    display: none;
+}
+
 .modal {
 
     margin: 0 auto;
@@ -69,323 +247,56 @@ body {
     cursor: pointer;
 }
 
-ul {
-    list-style-type: none; /* 불릿 제거 */
-    padding: 0; /* 기본 패딩 제거 */
-    margin: 0; /* 기본 마진 제거 */
+.club-list .club-table-wrap {
+    overflow-x: auto;
+    margin-top: 20px;
 }
 
-/*반응형으로 만들기*/
-@media (max-width: 768px) {
-    .header, .footer {
-        font-size: 14px; /* 작은 화면에서 글자 크기 조정 */
-    }
-
-    .content {
-        padding: 10px; /* 패딩 줄이기 */
-    }
-}
-
-@media (max-width: 480px) {
-    .header, .footer {
-        font-size: 12px; /* 더 작은 화면에서 글자 크기 조정 */
-    }
-
-    .content {
-        padding: 5px; /* 패딩 더 줄이기 */
-    }
-}
-
-.navbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px;
-}
-
-.hamburger {
-    font-size: 30px;
-    cursor: pointer;
-    position: fixed; /* 고정 위치 */
-    top: 20px;
-    right: 20px; /* 오른쪽 상단 */
-    z-index: 1000; /* 다른 요소 위에 표시 */
-}
-
-.menu-trigger {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    width: 40px;
-    height: 30px;
-    background-color: transparent;
-    border: none;
-    cursor: pointer;
-}
-
-.menu-trigger span {
-    display: block;
+.club-list .club-table-wrap table {
     width: 100%;
-    height: 4px;
-    background-color: black;
+    margin: 0;
+    border-collapse: collapse;
+    border-radius: 0;
+    box-shadow: none;
 }
 
-.menu {
-    position: fixed; /* 고정 위치 */
-    top: 0;
-    right: -300px; /* 화면 밖으로 초기 위치 설정 */
-    width: 200px; /* 메뉴 너비 */
-    height: 100%; /* 전체 높이 */
-    background-color: white; /* 메뉴 배경색 */
-    color: white; /* 글자색 */
-    padding: 20px;
-    box-shadow: -2px 0 5px rgba(0, 0, 0, 0.5); /* 그림자 */
-    transition: right 0.3s ease; /* 부드러운 전환 */
-    z-index: 1000;
+.club-list .club-table-wrap th, .club-list .club-table-wrap td {
+    padding: 10px 8px;
+    font-size: 13px;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
 }
 
-.menu-header {
-    display: flex; /* 플렉스 박스 사용 */
-    justify-content: flex-end; /* 오른쪽 정렬 */
-    margin-bottom: 20px; /* 버튼과 내용 간 간격 */
+.club-list .club-table-wrap th {
+    border-top: 1px solid #daddde;
+    color: #62696d;
 }
 
-.menu.active {
-    right: 0; /* 활성화 시 오른쪽으로 이동 */
-}
-
-.menu li {
-    padding: 10px 20px; /* 리스트 항목 패딩 */
-}
-
-/* 링크 스타일 */
-.menu a {
-    text-decoration: none; /* 기본 링크 스타일 제거 */
-    color: black; /* 링크 텍스트 색상 */
-    display: block; /* 전체 영역 클릭 가능 */
-}
-
-/* 링크 호버 스타일 */
-.menu a:hover {
-    color: blue; /* 마우스 호버 시 링크 색상 변경 */
-}
-
-button{
-    background-color: #f8f9fa; /* 배경색 */
-    border : 1px solid #D2D3D3;
-    padding: 5px 5px;
-    color: black;              /* 글자색 */
-    border-radius: 5px;       /* 둥글게 만들기 */
-    cursor: pointer;          /* 포인터 커서 */
-    transition: background-color 0.3s; /* 부드러운 배경색 변화 */
-}
-
-.close-menu {
-    background: none;
-    border: none;
-    font-size: 40px;
-    color: black; /* 글자색 수정 */
-    cursor: pointer;
-    margin-bottom: 20px; /* 버튼과 내용 간 간격 */
-}
-
-.header-container {
-    display: flex;
-    justify-content: space-between; /* 제목과 버튼을 양쪽 끝으로 배치 */
-    align-items: center; /* 세로 정렬 */
-    padding: 20px; /* 여백 추가 */
-    margin: 10px;
-}
-
-h3 {
-    margin: 0; /* 기본 마진 제거 */
-}
-
-.login-button {
-    /* 버튼 스타일을 여기에 추가할 수 있습니다. */
-    color: #8F9194;
-    padding: 10px 15px; /* 버튼 패딩 */
-    background-color: #ffffff; /* 버튼 배경색 */
-    border: none; /* 테두리 제거 */
-    border-radius: 5px; /* 둥근 모서리 */
-    cursor: pointer; /* 포인터 커서 */
-}
-
-.modal {
-    display: none; /* 기본적으로 숨김 */
-    position: fixed; /* 고정 위치 */
-    z-index: 1; /* 최상위 */
-    left: 0;
-    top: 0;
-    width: 100%; /* 전체 너비 */
-    height: 100%; /* 전체 높이 */
-    overflow: auto; /* 스크롤 가능 */
-    background-color: rgba(0, 0, 0, 0.5); /* 반투명 배경 */
-}
-
-.modal-content {
-    text-align: center;
-    background-color: #fff;
-    margin: 15% auto; /* 중앙 정렬 */
-    padding: 20px;
-    border: 1px solid #888;
-    width: 300px; /* 너비 설정 */
-    border-radius: 5px; /* 모서리 둥글게 */
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
-}
-
-.close {
-    color: #aaa;
-    float: right;
-    font-size: 28px;
-    font-weight: bold;
-}
-
-.close:hover,
-.close:focus {
-    color: black;
-    text-decoration: none;
-    cursor: pointer;
-}
-
-.overlay {
-    display: none; /* 기본적으로 숨김 */
-    position: fixed;
-    top: 0;
-    left: 0;
+.club-list .vote-fields :is(input, textarea),
+.club-list .profile-fields :is(input:not([type="radio"]), select) {
     width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.4); /* 반투명 검정 배경 */
-    z-index: 999; /* 메뉴보다 위에 표시 */
-}
-
-.overlay.active {
-    display: block; /* 오버레이 활성화 시 표시 */
-}
-
-.image-container {
-    display: inline-block;
-    background-color: #ffffff; /* 원하는 배경색 코드 */
-    padding: 10px; /* 이미지와 배경 사이 여백 */
-    border-radius: 10px; /* 둥근 모서리 */
-}
-.image-container img {
-    display: block;
-    width: 17px; /* 원하는 이미지 크기로 조정 */
-    height: 17px;
-}
-
-.tab-container {
-    display: flex;
-    justify-content: center;
-    border-bottom: 2px solid #ddd;
-    width: 80%;
-    margin: 0 auto 25px;
-}
-
-.tab {
-    flex: 1;
-    padding: 15px;
-    font-size: 18px;
-    font-weight: bold;
-    cursor: pointer;
-    color: gray;
-    background-color: white;
-    border: none;
-    outline: none;
-    text-decoration: none;
-}
-
-.tab.active {
-    color: black;
-    border-bottom: 3px solid black;
-}
-
-#first-grade-banner {
-    position: relative;
-    height: 50px;
-    overflow: hidden;
-}
-
-.ranking-item {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 18px;
-    opacity: 0;
-    animation-name: slideUp;
-    animation-timing-function: linear;
-    animation-fill-mode: forwards;
-    animation-iteration-count: infinite;
-}
-
-@keyframes slideUp {
-    0% {
-        transform: translateY(100%);
-        opacity: 0;
-    }
-    40% {  /* 이전보다 더 긴 시간 동안 올라오는 구간 */
-        transform: translateY(0);
-        opacity: 1;
-    }
-    80% {
-        transform: translateY(0);
-        opacity: 1;
-    }
-    100% {
-        transform: translateY(-100%);
-        opacity: 0;
-    }
-}
-
-
-.shiny-text {
-    display: block;
-    max-width: 70%;
-    margin: 30px auto;
-    padding: 15px;
-    border: 1px solid #ADD8E6; /* 기존 보더 색상 유지 */
-    border-radius: 10px;
-    font-size: 15px;
-    font-weight: bold;
-    text-align: center;
-    background: linear-gradient(90deg, #00bfff, #1e90ff, #00ffff, #87cefa, #1e90ff, #00bfff);
-    background-size: 300% 300%;
-    background-clip: text;
-    -webkit-background-clip: text;
-    color: transparent;
-    animation: gradientLoop 5s ease infinite;
-}
-
-/* 애니메이션 */
-@keyframes gradientLoop {
-    0% {
-        background-position: 0% 50%;
-    }
-    50% {
-        background-position: 100% 50%;
-    }
-    100% {
-        background-position: 0% 50%;
-    }
-}
-
-.shiny-text * {
-    background: inherit;
-    background-clip: inherit;
-    -webkit-background-clip: inherit;
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 1px solid #cdd1d1;
+    border-radius: 6px;
     color: inherit;
+    background: #fff;
+    font: inherit;
+    font-size: 16px;
 }
 
-.submenu {
-    display: none;
-    list-style: none;
-    padding-left: 5px;
+.club-list .vote-fields input[type="datetime-local"] {
+    min-width: 0;
 }
 
-.submenu.show {
-    display: block;
+.club-list .form-primary {
+    justify-self: end;
+    min-height: 44px;
+    border: 0;
+    border-radius: 6px;
+    padding: 8px 14px;
+    background: #273538;
+    color: #fff;
+    font-weight: 650;
 }

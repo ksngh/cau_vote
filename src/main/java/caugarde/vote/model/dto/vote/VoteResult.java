@@ -6,16 +6,18 @@ public class VoteResult {
 
     @Getter
     public static class SuccessMessage{
-        private String message;
-        public SuccessMessage(String message){
+        private final Long boardId;
+        private final String message;
+        private SuccessMessage(Long boardId, String message){
+            this.boardId = boardId;
             this.message = message;
         }
-        public static SuccessMessage vote() {
-            return new SuccessMessage("투표가 완료되었습니다.");
+        public static SuccessMessage vote(Long boardId) {
+            return new SuccessMessage(boardId, "투표가 완료되었습니다.");
         }
 
-        public static SuccessMessage cancel() {
-            return new SuccessMessage("투표가 취소되었습니다.");
+        public static SuccessMessage cancel(Long boardId) {
+            return new SuccessMessage(boardId, "투표가 취소되었습니다.");
         }
     }
 

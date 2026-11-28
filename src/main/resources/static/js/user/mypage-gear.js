@@ -25,7 +25,10 @@ fetchLateFee();
 function getMyGear() {
     // 1️⃣ 장비 목록 불러오기
     fetch(`/v2/api/student/gear`)
-        .then(response => response.json())
+        .then(response => {
+            if (!response.ok) throw new Error(String(response.status));
+            return response.json();
+        })
         .then(result => {
             let gearList = result.data.content;
 
@@ -41,9 +44,13 @@ function getMyGear() {
             // 3️⃣ UI 업데이트 (모든 장비를 표시)
             document.querySelector(".gear-list").innerHTML = ""; // 기존 목록 초기화
             gearsWithRentalInfo.forEach(gear => gearCard(gear));
+            document.getElementById("personal-gear-status").textContent =
+                gearsWithRentalInfo.length ? "" : "현재 대여 중인 장비가 없어요.";
         })
         .catch(error => {
-            console.error(error)
+            document.getElementById("personal-gear-status").textContent =
+                "대여 장비를 불러오지 못했어요. 로그인 상태를 확인해 주세요.";
+            console.error(error);
         });
 }
 
@@ -60,14 +67,7 @@ function fetchRentalInfo(gearId) {
 
 // 📌 장비 카드 생성 함수
 function gearCard(data) {
-    let hideRental = false;
-    let hideReturn = false;
-    let status = '';
-
-
-    status = `<p class="gear-status in-use">대여 중 <span class="black-text">(대여자 : ${data.studentName})</span></p>
-          <p class="gear-status">예상 반납일: ${formatDate(new Date(data.dueDate))}</p>`;
-    hideRental = true;
+    const due = data.dueDate ? formatDate(new Date(data.dueDate)) : "미정";
 
 
     const card = document.createElement('div');
@@ -83,12 +83,10 @@ function gearCard(data) {
                             <h3 class="gear-num" style="margin: 0;">${data.num}</h3>
                             <p style="margin: 0;">${translatedFencingType} ${translatedGearType}</p>
                         </div>
-                        ${status}
-                    </div>
+                        <p class="gear-status">대여 중 · 반납 예정 ${due}</p>
                     </div>
                     <div class="button-container">
-                        <button class="rent-button" onclick="rentGear('${data.id}')" ${hideRental ? 'disabled' : ''}>대여</button>
-                        <button class="return-button" onclick="returnGear('${data.id}')" ${hideReturn ? 'disabled' : ''}>반납</button>
+                        <button class="return-button" onclick="returnGear('${data.id}')">반납</button>
                     </div>
                     `;
 
@@ -112,9 +110,8 @@ function returnGear(gearId) {
             })
         }
     })
-        .then(result => {
-            alert('장비가 반납되었습니다.');
-            window.location.href = "/mypage/gear"
+        .then(() => {
+            window.location.reload();
         })
         .catch(error => {
             console.error('Error:', error);

@@ -11,6 +11,27 @@
 
 ---
 
+### 로컬 테스트 서버
+
+macOS에서는 JDK 21과 Docker Desktop이 설치된 상태에서 [start-local.command](./start-local.command)를 더블클릭하세요. Docker Desktop이 꺼져 있으면 자동으로 시작하고, 서버가 준비되면 브라우저에서 [로컬 투표 페이지](http://localhost:8080)를 엽니다. 처음 실행할 때는 이미지와 Gradle 의존성을 다운로드하므로 시간이 걸릴 수 있습니다.
+
+터미널에서는 프로젝트 루트에서 다음 명령으로 시작합니다. 코드를 수정한 뒤에도 같은 명령으로 다시 빌드할 수 있습니다.
+
+```sh
+sh gradlew bootJar
+docker compose -f compose.test.yml up -d --build
+```
+
+[로컬 투표 페이지](http://localhost:8080)에서 **로그인**을 누른 뒤 **일반 부원으로 로그인** 또는 **관리자로 로그인**을 선택하세요. 두 계정 모두 카카오 인증이나 회원가입 없이 사용할 수 있습니다. 관리자로 접속하면 메뉴에서 **관리자 메뉴 → 부원 관리**를 열 수 있습니다. 계정을 바꾸려면 로그아웃한 뒤 다시 선택하세요.
+
+Spring 앱, MariaDB, Redis와 테스트용 로그인 서비스가 `cau-vote-test` 프로젝트로 실행됩니다. 앱은 이 컴퓨터의 8080 포트에서 접근할 수 있고, 테스트 데이터는 전용 MariaDB 볼륨에 저장됩니다. 아래 명령으로 종료해도 데이터는 유지됩니다.
+
+```sh
+docker compose -f compose.test.yml down
+```
+
+---
+
 ### 기술 스택
 ![Java](https://img.shields.io/badge/JAVA-007396?style=for-the-badge&logo=java&logoColor=white)
 ![Spring](https://img.shields.io/badge/Spring-6DB33F?style=for-the-badge&logo=Spring&logoColor=white)

@@ -11,6 +11,8 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -42,6 +44,9 @@ public class Gear {
     @Column(name = "GEAR_SIZE", length = 3)
     private String size;
 
+    @Column(name = "DELETED_AT")
+    private LocalDateTime deletedAt;
+
     private Gear(GearCreate.Request request, String size){
         this.num = request.getNum();
         this.fencingType = request.getFencingType();
@@ -55,14 +60,16 @@ public class Gear {
         return new Gear(request, size);
     }
 
-    public void update(GearUpdate.Request request){
+    public void update(GearUpdate.Request request, GearHand handedness, String size){
         this.num = request.getNum();
         this.fencingType = request.getFencingType();
-        if (this.gearType != request.getGearType()) {
-            this.handedness = null;
-            this.size = null;
-        }
         this.gearType = request.getGearType();
+        this.handedness = handedness;
+        this.size = size;
+    }
+
+    public void markDeleted() {
+        this.deletedAt = LocalDateTime.now();
     }
 
     public void returnGear(){

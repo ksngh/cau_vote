@@ -43,23 +43,12 @@ function voteModal(attendanceInfo) {
     fetch('/v2/api/auth')
         .then(response => response.json())
         .then(authInfo => {
-
-            const roles = new Set(authInfo.data.role)
-            const attendanceData = attendanceInfo.data
-            if (roles.has("ADMIN")) {
-                attendanceData.forEach(item => {
-                    const listItem = document.createElement('li');
-                    listItem.textContent = `${item.universityId} ${item.majority} ${item.name} / ${item.fencingType}`; // 데이터에서 이름 가져오기
-                    voteList.appendChild(listItem);
-                });
-
-            } else {
-                attendanceData.forEach(item => {
-                    const listItem = document.createElement('li');
-                    listItem.textContent = `${item.majority} ${item.name} / ${item.fencingType}`; // 데이터에서 이름 가져오기
-                    voteList.appendChild(listItem);
-                });
-
+            const admin = authInfo.data.role.includes('ADMIN');
+            for (const attendee of attendanceInfo.data) {
+                const listItem = document.createElement('li');
+                const nameParts = [admin ? attendee.universityId : null, attendee.majority, attendee.name];
+                listItem.textContent = nameParts.filter(Boolean).join(' ') + ' / ' + attendee.fencingType;
+                voteList.appendChild(listItem);
             }
         })
         .catch(error => console.error('투표 모달창 정보를 불러오지 못하였습니다.', error));

@@ -9,6 +9,7 @@ import caugarde.vote.model.entity.Student;
 import caugarde.vote.model.enums.Role;
 import caugarde.vote.service.v2.interfaces.StudentService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -41,9 +42,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String token = cookieUtil.getAuthCookie(request);
 
         try {
-            if (token != null) {
-                validateToken(token);
-                String email = jwtUtil.getEmail(token);
+            String email = readEmail(token, request, response);
+            if (email != null) {
                 authenticateUser(email);
             } else {
                 SecurityContextHolder.clearContext();
@@ -58,15 +58,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
 
-    private void validateAuthorizationCookie(String token) {
-        if (token == null) {
-            throw new CustomApiException(ResErrorCode.UNAUTHORIZED, "인증되지 않은 사용자입니다.");
-        }
-    }
-
-    private void validateToken(String token) {
-        if (jwtUtil.isTokenExpired(token)) {
-            throw new CustomApiException(ResErrorCode.EXPIRED_TOKEN, "유효하지 않은 토큰입니다.");
+    private String readEmail(String token, HttpServletRequest request, HttpServletResponse response) {
+        if (token == null) return null;
+        try {
+            return jwtUtil.getEmail(token);
+        } catch (JwtException | IllegalArgumentException invalidCookie) {
+            cookieUtil.deleteCookie(response, request.isSecure());
+            return null;
         }
     }
 
