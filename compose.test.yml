@@ -2,11 +2,8 @@ name: cau-vote-test
 
 services:
   app:
-    build:
-      context: ./build/libs
-      dockerfile_inline: |
-        FROM eclipse-temurin:21-jdk
-        COPY vote-0.0.1-SNAPSHOT.jar /app/vote.jar
+    image: ${VOTE_APP_IMAGE:-cau-vote-test-app}
+    build: .
     command:
       - sh
       - -ec
@@ -18,13 +15,14 @@ services:
         fi
         JWT_SECRET="$$(cat "$$key")"
         export JWT_SECRET
-        exec java -jar /app/vote.jar
+        exec java -jar /app/app.jar
     environment:
       TZ: Asia/Seoul
       SPRING_PROFILES_ACTIVE: local
       SPRING_DATASOURCE_URL: jdbc:mariadb://db:3306/vote_test
       SPRING_DATASOURCE_USERNAME: vote_test
       SPRING_DATASOURCE_PASSWORD: local-test-only
+      SPRING_JPA_HIBERNATE_DDL_AUTO: ${VOTE_DDL_AUTO:-update}
       SPRING_DATA_REDIS_HOST: redis
       SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_KAKAO_CLIENTID: local-test
       SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_KAKAO_CLIENTSECRET: local-test

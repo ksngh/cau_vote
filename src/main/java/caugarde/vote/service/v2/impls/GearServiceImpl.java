@@ -104,9 +104,10 @@ public class GearServiceImpl implements GearService {
             validateHandedness(type, handedness);
         }
 
-        String size = sameType && request.getSize() == null
+        String requestedSize = request.getSize();
+        String size = sameType && (requestedSize == null || requestedSize.isBlank())
                 ? gear.getSize()
-                : normalizeSize(type, request.getSize());
+                : normalizeSize(type, requestedSize);
         gear.update(request, handedness, size);
     }
 

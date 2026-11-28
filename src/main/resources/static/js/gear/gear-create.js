@@ -21,19 +21,21 @@ const sizeInput = document.getElementById("gearSize");
 const registerButton = document.getElementById("registerBtn");
 const formError = document.getElementById("gearFormError");
 const loadStatus = document.getElementById("gear-load-status");
+let originalGear;
 
 function updateSpecificationFields({handedness, size} = {}) {
     const fields = specifications[gearTypeSelect.value] ?? {};
+    const editingSameType = gearTypeSelect.value === originalGear?.gearType;
     handField.hidden = !fields.handedness;
     handInputs.forEach(input => {
         input.disabled = !fields.handedness;
-        input.required = Boolean(fields.handedness);
+        input.required = Boolean(fields.handedness && (!editingSameType || originalGear.handedness));
         input.checked = input.value === handedness;
     });
     const hasSize = Boolean(fields.sizeHint);
     document.getElementById("gearSizeField").hidden = !hasSize;
     sizeInput.disabled = !hasSize;
-    sizeInput.required = hasSize;
+    sizeInput.required = hasSize && (!editingSameType || Boolean(originalGear.size));
     sizeInput.value = size ?? "";
     sizeInput.inputMode = fields.inputMode ?? "text";
     document.getElementById("gearSizeHint").textContent = fields.sizeHint ?? "";
@@ -59,8 +61,10 @@ form.addEventListener("submit", async event => {
         fencingType: fencingTypeSelect.value,
         gearType: gearTypeSelect.value
     };
-    if (!handField.hidden) requestBody.handedness = new FormData(form).get("handedness");
-    if (!sizeInput.disabled) requestBody.size = sizeInput.value.trim();
+    const handedness = new FormData(form).get("handedness");
+    if (handedness) requestBody.handedness = handedness;
+    const size = sizeInput.value.trim();
+    if (!sizeInput.disabled && size) requestBody.size = size;
 
     registerButton.disabled = true;
     try {
@@ -100,6 +104,7 @@ async function loadGear() {
         const response = await fetch(apiUrl, {cache: "no-store"});
         if (!response.ok) throw new Error(String(response.status));
         const {data} = await response.json();
+        originalGear = data;
         setCategory(data.fencingType, data.gearType);
         numberInput.value = data.num;
         updateSpecificationFields(data);

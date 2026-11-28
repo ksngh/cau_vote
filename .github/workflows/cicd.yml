@@ -1,30 +1,112 @@
 name: CI/CD Pipeline
 
 on:
+  pull_request:
+    branches: [main]
   push:
-    branches:
-      - main
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VOTE_APP_IMAGE: cau-vote:${{ github.sha }}
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_DATABASE: vote_test
+          MARIADB_USER: vote_test
+          MARIADB_PASSWORD: local-test-only
+          MARIADB_RANDOM_ROOT_PASSWORD: '1'
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: --health-cmd="redis-cli ping" --health-interval=5s --health-timeout=5s --health-retries=10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Run tests and build the JAR
+        env:
+          SPRING_PROFILES_ACTIVE: local
+          SPRING_DATASOURCE_URL: jdbc:mariadb://127.0.0.1:3306/vote_test
+          SPRING_DATASOURCE_USERNAME: vote_test
+          SPRING_DATASOURCE_PASSWORD: local-test-only
+          SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_KAKAO_CLIENTID: local-test
+          SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_KAKAO_CLIENTSECRET: local-test
+          JWT_SECRET: local-test-jwt-secret-for-ci-only
+        run: sh gradlew --no-daemon test bootJar
+      - name: Build and check the release image
+        run: |
+          docker build --tag "$VOTE_APP_IMAGE" .
+          docker compose -f compose.test.yml up -d --no-build
+          curl --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 2 --max-time 4 \
+            'http://localhost:8080/v2/api/gear?fencingType=SABRE&gearType=MASK' |
+            python3 -c 'import json,sys; r=json.load(sys.stdin); sys.exit(not (r["httpStatusCode"] == 200 and isinstance(r["data"], list)))'
+      - name: Verify the schema migration
+        run: bash local-test/check-gear-migration.sh
+      - name: Show test app logs on failure
+        if: failure()
+        run: docker compose -f compose.test.yml logs --tail=120 app
+      - name: Export the tested release image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: docker save "$VOTE_APP_IMAGE" | gzip -1 > vote-image.tar.gz
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: vote-image
+          path: vote-image.tar.gz
+          compression-level: 0
+          retention-days: 1
 
   deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify
     runs-on: ubuntu-latest
-
-    # 도커 컴포즈 할 수 있는 환경으로 바꿔두기
-    # echo "${{ secrets.KEYSTORE }}" | base64 --decode > ./keystore.p12
+    timeout-minutes: 15
+    concurrency:
+      group: caufencing-production
+      cancel-in-progress: false
     steps:
-      - name: SSH and deploy to EC2
-        uses: appleboy/ssh-action@master
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ${{ secrets.EC2_USER }}
-          key: ${{ secrets.EC2_KEY }}
-          script: |
-            sudo docker stop vote_spring || true
-            sudo docker rm vote_spring || true
-            sudo docker rmi cau_vote-vote_spring || true
-            cd /home/ubuntu/cau_vote
-            git pull origin main || true
-            echo "${{ secrets.ENV }}" > ./.env
-            sudo docker-compose up -d
-            exit 0
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: vote-image
+      - name: Transfer the verified image and deploy on EC2
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+          EC2_KEY: ${{ secrets.EC2_KEY }}
+          EC2_HOST_FINGERPRINT: SHA256:s5M7eY4adWCWioMulSGcBmwBhJshrKKD/3v+6WYR7WI
+        run: |
+          umask 077
+          ssh_dir=$(mktemp -d)
+          trap 'rm -rf "$ssh_dir"' EXIT
+          printf '%s\n' "$EC2_KEY" > "$ssh_dir/key"
+          ssh-keyscan -T 10 -t ed25519 "$EC2_HOST" > "$ssh_dir/known_hosts"
+          test "$(ssh-keygen -lf "$ssh_dir/known_hosts" | awk '{print $2}')" = "$EC2_HOST_FINGERPRINT"
+          ssh_options=(-T -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15
+                       -o "UserKnownHostsFile=$ssh_dir/known_hosts" -o IdentitiesOnly=yes -i "$ssh_dir/key")
+          destination="$EC2_USER@$EC2_HOST"
+          ssh "${ssh_options[@]}" "$destination" 'sudo -n docker load' < vote-image.tar.gz
+          ssh "${ssh_options[@]}" "$destination" "bash -s -- '$GITHUB_SHA'" < deploy/production.sh
