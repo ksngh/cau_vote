@@ -19,16 +19,22 @@ async function dataAt(path) {
     return (await response.json()).data;
 }
 
+function isVotingOpen(row, now = Date.now()) {
+    return row.board.status === 'ACTIVE' && now >= row.startAt && now < row.deadlineAt;
+}
+
 function updateActions(row) {
     const {el, board, mine, count} = row;
-    const closed = personal && (board.status === 'INACTIVE' || Date.now() >= row.deadlineAt);
-    const active = board.status === 'ACTIVE' && !closed;
+    const now = Date.now();
+    const closed = personal && (board.status === 'INACTIVE' || now >= row.deadlineAt);
+    const active = isVotingOpen(row, now);
     el.classList.toggle('is-closed', closed);
     el.querySelector('.people').hidden = closed || board.status === 'PENDING';
     const tools = el.querySelector('.tools');
     tools.hidden = Array.from(tools.children).every(control => control.hidden);
     const canVote = roles.includes('USER') || roles.includes('ADMIN');
     el.querySelector('form').hidden = personal || !(active && canVote && row.ready && !mine);
+    el.querySelector('.login-apply').hidden = personal || !(active && roles.includes('ANONYMOUS'));
     el.querySelector('.receipt').hidden = !mine;
     el.querySelector('.receipt strong').textContent = mine
         ? (personal ? '신청 종목 · ' + disciplines[mine] : disciplines[mine] + ' 참석 확정')
@@ -72,6 +78,13 @@ function release(row, message) {
 
 function submit(row, cancelVote) {
     if (pending) return;
+    if (!isVotingOpen(row)) {
+        updateActions(row);
+        row.feedback.textContent = Date.now() < row.startAt
+            ? '아직 신청이 시작되지 않은 훈련입니다.'
+            : '현재 신청할 수 없는 훈련입니다.';
+        return;
+    }
     if (!stompClient?.connected) {
         openWebSocket();
         row.feedback.textContent = '서버에 연결 중이에요. 잠시 후 다시 눌러주세요.';
@@ -96,10 +109,10 @@ function addBoard(board) {
     const el = document.querySelector('#board-row').content.firstElementChild.cloneNode(true);
     const row = {
         board, el, feedback:el.querySelector('.feedback'),
+        startAt: Date.parse(board.startDate + '+09:00'),
         deadlineAt: Date.parse(board.endDate + '+09:00'), ready:false, count:null, version:0
     };
     const section = document.getElementById(personal ? 'joined-boards' : sections[board.status]);
-    const active = board.status === 'ACTIVE';
     const upcoming = board.status === 'PENDING';
     el.dataset.id = board.id;
     el.querySelector('.title').textContent = board.title;
@@ -120,7 +133,6 @@ function addBoard(board) {
     form.onsubmit = event => {event.preventDefault(); submit(row, false);};
     el.querySelector('.cancel').onclick = () => submit(row, true);
     el.querySelector('.people').onclick = () => getModalInfo(board.id);
-    el.querySelector('.login-apply').hidden = personal || !(active && roles.includes('ANONYMOUS'));
     if (roles.includes('ADMIN')) {
         const edit = el.querySelector('.edit');
         edit.hidden = false;

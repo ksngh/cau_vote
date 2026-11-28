@@ -20,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -44,7 +45,7 @@ public class VoteServiceImpl implements VoteService {
     public void create(Long boardId, VoteCreate.Request request, String email) {
         Student student = studentService.getByEmail(email);
         Board board = boardService.getById(boardId);
-        validateExpiredBoard(board);
+        validateVotingPeriod(board);
         validateExistingVote(board, student);
         voteParticipantsService.vote(board);
         Vote vote = Vote.of(student, board, request.getFencingType());
@@ -90,9 +91,13 @@ public class VoteServiceImpl implements VoteService {
         voteRepository.save(vote);
     }
 
-    private void validateExpiredBoard(Board board) {
-        if (board.getStatus().equals(BoardStatus.INACTIVE)) {
+    private void validateVotingPeriod(Board board) {
+        LocalDateTime now = LocalDateTime.now();
+        if (board.getStatus() == BoardStatus.INACTIVE || !now.isBefore(board.getEndDate())) {
             throw new CustomWebSocketException(ResErrorCode.BAD_REQUEST, "기한이 지난 투표입니다.");
+        }
+        if (board.getStatus() != BoardStatus.ACTIVE || now.isBefore(board.getStartDate())) {
+            throw new CustomWebSocketException(ResErrorCode.BAD_REQUEST, "아직 신청이 시작되지 않은 훈련입니다.");
         }
     }
 
