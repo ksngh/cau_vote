@@ -2,6 +2,7 @@ package caugarde.vote.model.dto.gear;
 
 import caugarde.vote.model.entity.Gear;
 import caugarde.vote.model.enums.FencingType;
+import caugarde.vote.model.enums.GearHand;
 import caugarde.vote.model.enums.GearStatus;
 import caugarde.vote.model.enums.GearType;
 import lombok.AccessLevel;
@@ -20,6 +21,8 @@ public class GearInfo {
         private FencingType fencingType;
         private GearStatus gearStatus;
         private GearType gearType;
+        private GearHand handedness;
+        private String size;
 
         private Response(Gear gear){
             this.id = gear.getId();
@@ -27,6 +30,8 @@ public class GearInfo {
             this.gearStatus=gear.getStatus();
             this.fencingType = gear.getFencingType();
             this.gearType = gear.getGearType();
+            this.handedness = gear.getHandedness();
+            this.size = gear.getSize();
         }
 
         public static Response from(Gear gear){

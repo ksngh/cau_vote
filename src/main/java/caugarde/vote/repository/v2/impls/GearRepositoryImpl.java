@@ -41,7 +41,9 @@ public class GearRepositoryImpl implements GearRepository {
                         qGear.num,
                         qGear.fencingType,
                         qGear.status,
-                        qGear.gearType
+                        qGear.gearType,
+                        qGear.handedness,
+                        qGear.size
                 ))
                 .from(qGear)
                 .where(

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
@@ -11,10 +11,10 @@
 <body>
 
 <th:block th:replace="~{common/header::headerLayout}"></th:block>
-<div class="gear-container">
+<div class="gear-container gear-catalog">
     <div class="search-bar">
         <div class="custom-select">
-            <select id="fencingType">
+            <select id="fencingType" aria-label="종목">
                 <option value="SABRE" selected>사브르</option>
                 <option value="FLUERET">플뢰레</option>
                 <option value="COMMON">공용</option>
@@ -22,7 +22,7 @@
         </div>
 
         <div class="custom-select">
-            <select id="gearType">
+            <select id="gearType" aria-label="장비 종류">
                 <option value="MASK" selected>마스크</option>
                 <option value="SWORD">검</option>
                 <option value="GLOVE">장갑</option>

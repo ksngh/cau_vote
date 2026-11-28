@@ -134,7 +134,9 @@ public class RentalGearRepositoryImpl implements RentalGearRepository {
                         qGear.num,
                         qGear.fencingType,
                         qGear.status,
-                        qGear.gearType
+                        qGear.gearType,
+                        qGear.handedness,
+                        qGear.size
                 ))
                 .from(qRentalGear)
                 .join(qRentalGear.gear, qGear) // Gear 조인

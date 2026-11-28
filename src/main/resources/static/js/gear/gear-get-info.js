@@ -24,6 +24,8 @@ const fencingTypeTranslations = {
     "COMMON": "공용"
 };
 
+const clothingGearTypes = new Set(["METAL", "UNIFORM_TOP", "UNIFORM_BOTTOM", "INNER_PROTECTOR"]);
+const handednessLabels = { LEFT: "왼손", RIGHT: "오른손" };
 
 
 // 📌 종목 변경 시, 장비 목록 업데이트
@@ -117,52 +119,46 @@ function gearCard(data) {
     card.setAttribute('data-id', data.id);
     const translatedGearType = gearTypeTranslations[data.gearType] || data.gearType;
     const translatedFencingType = fencingTypeTranslations[data.fencingType] || data.fencingType;
+    card.innerHTML = `
+        <div class="gear-info">
+            <div class="gear-card-title">
+                <h3 class="gear-num">${data.num}</h3>
+                <p>${translatedFencingType} ${translatedGearType}</p>
+            </div>
+            ${status}
+        </div>
+    `;
+
+    const details = [];
+    const hand = handednessLabels[data.handedness];
+    if (hand) details.push(hand + (clothingGearTypes.has(data.gearType) ? "잡이용" : "용"));
+    if (data.size) details.push(`사이즈 ${data.size}`);
+    if (details.length) {
+        const specifications = document.createElement("p");
+        specifications.className = "gear-specifications";
+        specifications.textContent = details.join(" · ");
+        card.querySelector(".gear-card-title").after(specifications);
+    }
+
     // 📌 사용자 권한 확인
     fetch('/v2/api/auth')
         .then(response => response.json())
         .then(authInfo => {
             const roles = new Set(authInfo.data.role);
 
-            if (roles.has("ADMIN")) {
-                card.innerHTML = `
-                    <div class="gear-info">
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <h3 class="gear-num" style="margin: 0;">${data.num}</h3>
-                            <p style="margin: 0;">${translatedFencingType} ${translatedGearType}</p>
-                        </div>
-                        ${status}
-                    </div>
+            if (roles.has("ADMIN") || roles.has("USER")) {
+                const deleteButton = roles.has("ADMIN")
+                    ? `<button class="delete-button" onclick="deleteGear('${data.id}')" aria-label="장비 삭제">&times;</button>`
+                    : "";
+                card.insertAdjacentHTML("beforeend", `
                     <div class="button-container">
                         <button class="rent-button" onclick="rentGear('${data.id}')" ${hideRental ? 'disabled' : ''}>대여</button>
                         <button class="return-button" onclick="returnGear('${data.id}')" ${hideReturn ? 'disabled' : ''}>반납</button>
-                        <button class="delete-button" onclick="deleteGear('${data.id}')">&times;</button>
+                        ${deleteButton}
                     </div>
-                    `;
-            } else if(roles.has("USER")){
-                card.innerHTML = `
-                    <div class="gear-info">
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <h3 class="gear-num" style="margin: 0;">${data.num}</h3>
-                            <p style="margin: 0;">${translatedFencingType} ${translatedGearType}</p>
-                        </div>
-                        ${status}
-                    </div>
-                    <div class="button-container">
-                        <button class="rent-button" onclick="rentGear('${data.id}')" ${hideRental ? 'disabled' : ''}>대여</button>
-                        <button class="return-button" onclick="returnGear('${data.id}')" ${hideReturn ? 'disabled' : ''}>반납</button>
-                    </div>
-                `;
-            } else{
-                card.innerHTML = `
-                    <div class="gear-info">
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <h3 class="gear-num" style="margin: 0;">${data.num}</h3>
-                            <p style="margin: 0;">${translatedFencingType} ${translatedGearType}</p>
-                        </div>
-                        ${status}
-                    </div>
-                `;
+                `);
             }
+
         })
         .catch(error => console.error('Error fetching user status:', error));
 

@@ -1,4 +1,5 @@
 .gear-container {
+    --gear-primary: #1658C9;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -68,7 +69,7 @@ select:focus {
     padding: 10px;
     font-size: 14px;
     border: none;
-    background-color: #4eb0e9; /* 쨍한 파란색 대신 부드러운 파란색 */
+    background-color: var(--gear-primary);
     color: white;
     border-radius: 6px;
     cursor: pointer;
@@ -77,7 +78,7 @@ select:focus {
     box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
 }
 .search-btn:hover {
-    background-color: #1688ca;
+    background-color: #1046a2;
     box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
 }
 
@@ -100,35 +101,88 @@ select:focus {
 
 /* 📌 장비 등록 UI */
 .gear-registration {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    box-sizing: border-box;
+    display: grid;
+    width: calc(100% - 32px);
+    max-width: 520px;
     margin-top: 20px;
-    gap: 10px;
+    padding: 20px;
+    gap: 16px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 10px;
 }
 
-.gear-registration input {
-    width: 160px;
+.gear-registration-filters,
+.gear-registration-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.gear-field {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    min-width: 0;
+}
+
+.gear-field[hidden],
+.gear-form-error:empty {
+    display: none;
+}
+
+.gear-field label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.gear-field small {
+    color: #555;
+    font-size: 13px;
+}
+
+.gear-registration .custom-select {
+    width: 100%;
+    min-width: 0;
+}
+
+.gear-registration input,
+.gear-registration select {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
     padding: 10px;
-    margin: 10px;
     font-size: 16px;
-    border: 2px solid #ccc;
-    border-radius: 5px;
-    text-align: center;
-    outline: none;
-    transition: border-color 0.3s;
+    border: 1px solid #b8b8b8;
+    border-radius: 6px;
 }
 
-.gear-registration input:focus {
-    border-color: #007bff;
+.gear-registration select {
+    padding-right: 28px;
+    text-align: left;
+}
+
+.gear-registration input:focus-visible,
+.gear-registration select:focus-visible {
+    outline: 2px solid var(--gear-primary);
+    outline-offset: 2px;
+}
+
+.gear-form-error {
+    margin: 0;
+    color: #ab2626;
+    font-size: 14px;
 }
 
 .register-btn {
-    width: 100px;
+    justify-self: end;
+    min-width: 100px;
+    min-height: 44px;
     padding: 10px;
     font-size: 14px;
     border: none;
-    background-color: #4eb0e9; /* 쨍한 파란색 대신 부드러운 파란색 */
+    background-color: var(--gear-primary);
     color: white;
     border-radius: 6px;
     cursor: pointer;
@@ -137,8 +191,18 @@ select:focus {
     box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
 }
 
-.register-btn:hover {
-    background-color: #0056b3;
+.register-btn:hover:not(:disabled) {
+    background-color: #1046a2;
+}
+
+@media (max-width: 480px) {
+    .gear-registration-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .register-btn {
+        justify-self: stretch;
+    }
 }
 
 
@@ -172,6 +236,33 @@ select:focus {
     flex: 2;
     display: flex;
     flex-direction: column;
+}
+
+.gear-catalog .gear-card {
+    gap: 12px;
+}
+
+.gear-catalog .gear-info {
+    gap: 6px;
+    min-width: 0;
+}
+
+.gear-card-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+}
+
+.gear-card-title > *,
+.gear-catalog .gear-status,
+.gear-specifications {
+    margin: 0;
+}
+
+.gear-specifications {
+    color: #333;
+    font-size: 14px;
 }
 
 /* 장비 번호 */
@@ -260,10 +351,9 @@ button:disabled {
 }
 
 @media (max-width: 480px) { /* 작은 모바일 화면 */
-    .delete-button {
-        position: absolute;
-        right: 7px;
-        font-size: 30px;
+    .gear-catalog .gear-card {
+        flex-direction: column;
+        align-items: stretch;
     }
 }
 
