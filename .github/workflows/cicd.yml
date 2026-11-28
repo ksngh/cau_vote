@@ -17,6 +17,9 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      artifact_id: ${{ steps.release_image.outputs.artifact-id }}
+      artifact_digest: ${{ steps.release_image.outputs.artifact-digest }}
     env:
       VOTE_APP_IMAGE: cau-vote:${{ github.sha }}
     services:
@@ -70,6 +73,7 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: docker save "$VOTE_APP_IMAGE" | gzip -1 > vote-image.tar.gz
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        id: release_image
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
           name: vote-image
@@ -82,6 +86,9 @@ jobs:
     needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
     concurrency:
       group: caufencing-production
       cancel-in-progress: false
@@ -89,15 +96,15 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: vote-image
-      - name: Transfer the verified image and deploy on EC2
+      - name: Download the verified image on EC2 and deploy
         env:
           EC2_HOST: ${{ secrets.EC2_HOST }}
           EC2_USER: ${{ secrets.EC2_USER }}
           EC2_KEY: ${{ secrets.EC2_KEY }}
           EC2_HOST_FINGERPRINT: SHA256:s5M7eY4adWCWioMulSGcBmwBhJshrKKD/3v+6WYR7WI
+          GITHUB_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.verify.outputs.artifact_id }}
+          ARTIFACT_DIGEST: ${{ needs.verify.outputs.artifact_digest }}
         run: |
           umask 077
           ssh_dir=$(mktemp -d)
@@ -108,5 +115,12 @@ jobs:
           ssh_options=(-T -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15
                        -o "UserKnownHostsFile=$ssh_dir/known_hosts" -o IdentitiesOnly=yes -i "$ssh_dir/key")
           destination="$EC2_USER@$EC2_HOST"
-          ssh "${ssh_options[@]}" "$destination" 'sudo -n docker load' < vote-image.tar.gz
+          archive_url=$(curl --fail --silent --show-error --output /dev/null --write-out '%{redirect_url}' \
+            --header "Authorization: Bearer $GITHUB_TOKEN" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip")
+          [[ "$archive_url" == https://* ]]
+          {
+            printf 'archive_url=%q\narchive_digest=%q\n' "$archive_url" "$ARTIFACT_DIGEST"
+            cat deploy/load-release-image.sh
+          } | ssh "${ssh_options[@]}" "$destination" 'bash -s'
           ssh "${ssh_options[@]}" "$destination" "bash -s -- '$GITHUB_SHA'" < deploy/production.sh
