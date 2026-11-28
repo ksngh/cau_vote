@@ -59,7 +59,7 @@ public class BoardRepositoryImpl implements BoardRepository {
                         qBoard.endDate
                 ))
                 .from(qBoard)
-                .where(beforeBoard(cursorId), isNotDeleted(), matchesClosed(closed))
+                .where(beforeBoard(cursorId, qBoard.createdAt), isNotDeleted(), matchesClosed(closed))
                 .orderBy(qBoard.createdAt.desc(), qBoard.id.desc())
                 .limit(size + 1)  // 다음 페이지 여부 확인을 위해 요청 개수보다 +1
                 .fetch();
@@ -93,9 +93,9 @@ public class BoardRepositoryImpl implements BoardRepository {
                 .join(qBoard).on(qVote.board.id.eq(qBoard.id)) // `vote` → `board` JOIN
                 .where(qStudent.email.eq(email))
                 .where(isVoteNotDeleted())// `student.email` 필터링
-                .where(beforeBoard(cursorId))
+                .where(beforeBoard(cursorId, qBoard.endDate))
                 .where(isNotDeleted()) // 삭제되지 않은 데이터만 가져오기
-                .orderBy(qBoard.createdAt.desc(), qBoard.id.desc())
+                .orderBy(qBoard.endDate.desc(), qBoard.id.desc())
                 .limit(size + 1) // 다음 페이지 여부 확인을 위해 size + 1개 가져오기
                 .fetch();
 
@@ -155,15 +155,15 @@ public class BoardRepositoryImpl implements BoardRepository {
         return qBoard.deletedAt.isNull();
     }
 
-    private BooleanExpression beforeBoard(Long cursorId) {
+    private BooleanExpression beforeBoard(Long cursorId, DateTimePath<LocalDateTime> sortDate) {
         if (cursorId == null) return null;
-        LocalDateTime createdAt = queryFactory.select(qBoard.createdAt)
+        LocalDateTime cursorDate = queryFactory.select(sortDate)
                 .from(qBoard)
                 .where(qBoard.id.eq(cursorId))
                 .fetchOne();
-        if (createdAt == null) return qBoard.id.lt(cursorId);
-        return qBoard.createdAt.lt(createdAt)
-                .or(qBoard.createdAt.eq(createdAt).and(qBoard.id.lt(cursorId)));
+        if (cursorDate == null) return qBoard.id.lt(cursorId);
+        return sortDate.lt(cursorDate)
+                .or(sortDate.eq(cursorDate).and(qBoard.id.lt(cursorId)));
     }
 
     private BooleanExpression matchesClosed(Boolean closed) {
