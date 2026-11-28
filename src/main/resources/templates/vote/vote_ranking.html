@@ -17,10 +17,11 @@
         <p id="ranking-status" class="feedback" role="status">출석 순위를 불러오는 중…</p>
         <button id="retry-rankings" type="button" hidden>다시 시도</button>
     </section>
-    <button id="more-rankings" class="quiet-action" type="button" hidden>이전 학기 보기</button>
-    <section id="past-rankings" aria-label="이전 학기" hidden>
+    <button id="show-past-rankings" class="show-history" type="button" aria-controls="past-rankings">이전 학기 보기</button>
+    <section id="past-rankings" class="history-section" aria-label="이전 학기 출석 순위" tabindex="-1" hidden>
         <div id="past-rankings-list"></div>
         <p id="past-ranking-status" class="feedback" role="status"></p>
+        <button id="retry-past-rankings" type="button" hidden>다시 시도</button>
     </section>
 </main>
 <template id="semester-ranking">

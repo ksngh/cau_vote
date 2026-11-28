@@ -1,7 +1,9 @@
 const currentStatus = document.getElementById("ranking-status");
 const pastStatus = document.getElementById("past-ranking-status");
 const retry = document.getElementById("retry-rankings");
-const moreRankings = document.getElementById("more-rankings");
+const showPast = document.getElementById("show-past-rankings");
+const pastRankings = document.getElementById("past-rankings");
+const retryPast = document.getElementById("retry-past-rankings");
 
 function semesterOrder(semester) {
     const match = semester.match(/(\d+)(?:학)?년도\s*(\d+)학기/);
@@ -25,7 +27,7 @@ function renderRankings(container, records) {
         topTen.forEach((item, index) => {
             if (index === 0 || topTen[index - 1].count !== item.count) rank = index + 1;
             const row = document.getElementById("ranking-row").content.firstElementChild.cloneNode(true);
-            row.classList.toggle("leading", rank === 1);
+            row.dataset.rank = rank;
             row.querySelector(".rank-number").textContent = rank;
             row.querySelector("strong").textContent = item.name || "이름 없음";
             row.querySelector("small").textContent = item.majority || "미확인 학과";
@@ -56,16 +58,22 @@ async function loadRankings({url, target, status, button, empty}) {
     }
 }
 
-async function loadCurrent() {
-    await loadRankings({url: "ranking", target: "rankings-container", status: currentStatus,
+function loadCurrent() {
+    return loadRankings({url: "ranking", target: "rankings-container", status: currentStatus,
         button: retry, empty: "이번 학기 출석 기록이 아직 없어요."});
-    moreRankings.hidden = false;
+}
+
+function loadPast() {
+    return loadRankings({url: "before-all", target: "past-rankings-list", status: pastStatus,
+        button: retryPast, empty: "이전 학기 출석 기록이 없어요."});
 }
 
 retry.onclick = loadCurrent;
-moreRankings.onclick = () => {
-    document.getElementById("past-rankings").hidden = false;
-    loadRankings({url: "before-all", target: "past-rankings-list", status: pastStatus,
-        button: moreRankings, empty: "이전 학기 출석 기록이 없어요."});
+retryPast.onclick = loadPast;
+showPast.onclick = () => {
+    showPast.hidden = true;
+    pastRankings.hidden = false;
+    pastRankings.focus({preventScroll: true});
+    loadPast();
 };
 loadCurrent();

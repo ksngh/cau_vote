@@ -23,6 +23,27 @@
 .club-list .feedback:empty,.club-list #list-status:empty {display:none}
 .club-list .empty {margin:0;border-top:1px solid #daddde;padding:12px 0;}
 .club-list .personal-history {margin-top:18px;}
+.personal-history .is-closed :is(.row-title,.row-meta,.description,.receipt) {
+    opacity: .78;
+    filter: blur(.25px);
+}
+
+.club-list .show-history {
+    display: block;
+    margin: 18px auto 0;
+    padding: 12px 6px;
+    border: 0;
+    background: transparent;
+    color: #62696d;
+    font-size: 14px;
+    text-align: center;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+}
+
+.club-list .show-history:hover {color:#273538;}
+.club-list .history-section {margin-top:18px;}
 .club-list .modal-content {width:min(90%,520px);background:#fff;margin:12vh auto;padding:20px;max-height:75vh;overflow:auto;border-radius:8px}
 
 .club-list .quiet-action {
@@ -68,7 +89,7 @@
 .club-list .equipment-info {flex:1 1 160px; min-width:0;}
 .club-list .equipment-actions {margin:0 0 0 auto; justify-content:flex-end; gap:10px;}
 .club-list .equipment-row .feedback {flex-basis:100%; margin:0;}
-.club-list .equipment-actions .loan-action {min-height:44px; padding:6px 14px; border:1px solid #cdd1d1; border-radius:6px; background:#fff; color:#22292d; text-decoration:none;}
+.club-list .equipment-actions .loan-action {min-width:44px; min-height:34px; padding:4px 10px; border:1px solid #cdd1d1; border-radius:6px; background:#fff; color:#22292d; text-decoration:none;}
 .club-list .loan-action.primary {background:#273538; color:#fff; border-color:#273538;}
 .club-list .loan-action:disabled,.club-list .filters button:disabled {opacity:.55;}
 .club-list .equipment-actions .loan-action:disabled:not(.primary) {background:#f0f2f2; color:#62696d; opacity:1;}
@@ -81,7 +102,8 @@
 .club-list .ranking-table th:last-child,.club-list .ranking-table td:last-child {text-align:right; white-space:nowrap;}
 .club-list .ranking-table td:nth-child(2) {padding-right:10px; overflow-wrap:anywhere;}
 .club-list .ranking-table strong {display:block;}
-.club-list .ranking-table .leading th {color:#226553;}
+.club-list .ranking-table [data-rank="1"] .rank-number {color:#805f0d;}
+.club-list .ranking-table [data-rank="2"] .rank-number {color:#596775;}
+.club-list .ranking-table [data-rank="3"] .rank-number {color:#8c4f2f;}
 .club-list .ranking-table .rank-number,.club-list .ranking-table .attendance-count {font-variant-numeric:tabular-nums;}
-.club-list #more-rankings {margin-top:16px;}
 .club-list .line > a {font-size:14px}

@@ -32,9 +32,10 @@ public class BoardApiController {
 
     @GetMapping("/board")
     public CustomApiResponse<Slice<BoardInfo.Response>> getBoard(@RequestParam(required = false) Long cursorId,
-                                                                 @RequestParam(defaultValue = "10") int size) {
+                                                                 @RequestParam(defaultValue = "10") int size,
+                                                                 @RequestParam(required = false) Boolean closed) {
 
-        Slice<BoardInfo.Response> response = boardService.getPages(cursorId, size);
+        Slice<BoardInfo.Response> response = boardService.getPages(cursorId, size, closed);
         return CustomApiResponse.OK(ResSuccessCode.READ, response);
     }
 

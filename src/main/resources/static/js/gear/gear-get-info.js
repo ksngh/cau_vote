@@ -107,16 +107,14 @@ async function renderGear(gear, userRoles) {
             };
         }
     } else {
-        const canAct = (userRoles.includes("ADMIN") || userRoles.includes("USER"))
-            && (available || rental?.borrowedByMe);
+        const canRent = available && (userRoles.includes("ADMIN") || userRoles.includes("USER"));
         const action = card.querySelector(".loan-action");
-        action.hidden = !canAct && !rentedBySomeoneElse;
-        action.disabled = rentedBySomeoneElse;
-        action.textContent = rentedBySomeoneElse ? "대여 중" : available ? "대여" : "반납";
+        action.hidden = !canRent && !rented;
+        action.disabled = rented;
+        action.textContent = rented ? "대여 중" : "대여";
         action.classList.toggle("primary", available);
-        if (canAct) {
-            action.onclick = () => changeGear(card, url + (available ? "/rental" : "/return"),
-                available ? "POST" : "PATCH");
+        if (canRent) {
+            action.onclick = () => changeGear(card, url + "/rental", "POST", "대여 완료되었습니다.");
         }
         card.querySelector(".tools").hidden = action.hidden;
     }

@@ -515,3 +515,24 @@ tr:hover {
 .club-list #lateFeeContainer:empty {
     display: none;
 }
+
+.club-list .return-status {
+    margin: 12px 0 0;
+    color: #226553;
+    font-size: 14px;
+}
+
+.club-list .return-status:empty {
+    display: none;
+}
+
+.club-list .return-status.is-error {
+    color: #922f35;
+}
+
+.club-list .rental-history-table :is(th, td) {
+    padding-inline: 6px;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow-wrap: normal;
+}

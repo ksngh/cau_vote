@@ -6,6 +6,10 @@ const listStatus = document.getElementById('list-status');
 const personal = document.querySelector('main').hasAttribute('data-personal');
 const boardEndpoint = personal ? '/v2/api/student/board' : '/v2/api/board';
 const createBoard = document.getElementById('create-board');
+const showPast = document.getElementById('show-past-boards');
+const pastSection = document.getElementById('past-section');
+const pastStatus = document.getElementById('past-board-status');
+const pastMore = document.getElementById('more-past-boards');
 let roles, cursor, pending;
 let loading = false, ended = false;
 
@@ -17,7 +21,12 @@ async function dataAt(path) {
 
 function updateActions(row) {
     const {el, board, mine, count} = row;
-    const active = board.status === 'ACTIVE';
+    const closed = personal && (board.status === 'INACTIVE' || Date.now() >= row.deadlineAt);
+    const active = board.status === 'ACTIVE' && !closed;
+    el.classList.toggle('is-closed', closed);
+    el.querySelector('.people').hidden = closed || board.status === 'PENDING';
+    const tools = el.querySelector('.tools');
+    tools.hidden = Array.from(tools.children).every(control => control.hidden);
     const canVote = roles.includes('USER') || roles.includes('ADMIN');
     el.querySelector('form').hidden = personal || !(active && canVote && row.ready && !mine);
     el.querySelector('.receipt').hidden = !mine;
@@ -85,7 +94,10 @@ const deadlineFormat = new Intl.DateTimeFormat('ko-KR', {
 
 function addBoard(board) {
     const el = document.querySelector('#board-row').content.firstElementChild.cloneNode(true);
-    const row = {board, el, feedback:el.querySelector('.feedback'), ready:false, count:null, version:0};
+    const row = {
+        board, el, feedback:el.querySelector('.feedback'),
+        deadlineAt: Date.parse(board.endDate + '+09:00'), ready:false, count:null, version:0
+    };
     const section = document.getElementById(personal ? 'joined-boards' : sections[board.status]);
     const active = board.status === 'ACTIVE';
     const upcoming = board.status === 'PENDING';
@@ -107,7 +119,6 @@ function addBoard(board) {
     }
     form.onsubmit = event => {event.preventDefault(); submit(row, false);};
     el.querySelector('.cancel').onclick = () => submit(row, true);
-    el.querySelector('.people').hidden = upcoming;
     el.querySelector('.people').onclick = () => getModalInfo(board.id);
     el.querySelector('.login-apply').hidden = personal || !(active && roles.includes('ANONYMOUS'));
     if (roles.includes('ADMIN')) {
@@ -138,13 +149,17 @@ async function loadPage() {
     more.disabled = true;
     try {
         if (!roles) roles = (await dataAt('/v2/api/auth')).role;
+        if (pastSection?.hidden) showPast.hidden = false;
         if (createBoard) createBoard.hidden = !roles.includes('ADMIN');
         if (personal && roles.includes('ANONYMOUS')) {
             listStatus.textContent = '로그인하면 내 투표 내역을 볼 수 있어요.';
             ended = true;
             return;
         }
-        const page = await dataAt(boardEndpoint + '?size=10' + (cursor ? '&cursorId=' + cursor : ''));
+        const filters = new URLSearchParams({size: '10'});
+        if (cursor) filters.set('cursorId', cursor);
+        if (!personal) filters.set('closed', 'false');
+        const page = await dataAt(boardEndpoint + '?' + filters);
         await Promise.all(page.content.filter(board => !rows.has(board.id)).map(addBoard));
         cursor = page.content.at(-1)?.id;
         ended = page.last || !cursor;
@@ -155,7 +170,6 @@ async function loadPage() {
             document.getElementById('open-count').textContent = ended ? active + '건' : '';
             document.getElementById('empty-active').hidden = !ended || active > 0;
             document.getElementById('empty-upcoming').hidden = !ended || document.getElementById('upcoming-boards').childElementCount > 0;
-            document.getElementById('past-section').hidden = !document.getElementById('past-boards').childElementCount;
         }
         more.hidden = ended;
         more.textContent = '더 보기';
@@ -168,6 +182,41 @@ async function loadPage() {
         more.disabled = false;
         loading = false;
     }
+}
+
+if (pastSection) {
+    let pastCursor;
+
+    async function loadPastBoards() {
+        if (pastMore.disabled) return;
+        pastMore.disabled = true;
+        pastStatus.textContent = '지난 투표를 불러오는 중…';
+        const filters = new URLSearchParams({size: '10', closed: 'true'});
+        if (pastCursor) filters.set('cursorId', pastCursor);
+        try {
+            const page = await dataAt(boardEndpoint + '?' + filters);
+            await Promise.all(page.content.filter(board => !rows.has(board.id)).map(addBoard));
+            pastCursor = page.content.at(-1)?.id;
+            pastStatus.textContent = document.getElementById('past-boards').childElementCount
+                ? '' : '지난 투표가 없어요.';
+            pastMore.hidden = page.last || !pastCursor;
+            pastMore.textContent = '지난 투표 더 보기';
+        } catch {
+            pastStatus.textContent = '지난 투표를 불러오지 못했어요.';
+            pastMore.hidden = false;
+            pastMore.textContent = '다시 시도';
+        } finally {
+            pastMore.disabled = false;
+        }
+    }
+
+    pastMore.onclick = loadPastBoards;
+    showPast.onclick = () => {
+        showPast.hidden = true;
+        pastSection.hidden = false;
+        pastSection.focus({preventScroll: true});
+        loadPastBoards();
+    };
 }
 
 window.addEventListener('vote-count', event => {

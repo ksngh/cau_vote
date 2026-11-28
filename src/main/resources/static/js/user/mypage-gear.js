@@ -24,7 +24,7 @@ fetchLateFee();
 
 function getMyGear() {
     // 1️⃣ 장비 목록 불러오기
-    fetch(`/v2/api/student/gear`)
+    return fetch(`/v2/api/student/gear`)
         .then(response => {
             if (!response.ok) throw new Error(String(response.status));
             return response.json();
@@ -86,37 +86,38 @@ function gearCard(data) {
                         <p class="gear-status">대여 중 · 반납 예정 ${due}</p>
                     </div>
                     <div class="button-container">
-                        <button class="return-button" onclick="returnGear('${data.id}')">반납</button>
+                        <button class="return-button" type="button">반납</button>
                     </div>
                     `;
 
-
+    const returnButton = card.querySelector(".return-button");
+    returnButton.onclick = () => returnGear(data.id, returnButton);
     document.querySelector(".gear-list").appendChild(card);
 }
 
 
-function returnGear(gearId) {
-    fetch(`/v2/api/gear/${gearId}/return`, {
-        method: 'PATCH',
-        headers: {
-            'Content-Type': 'application/json'
+async function returnGear(gearId, button) {
+    const status = document.getElementById("return-status");
+    const buttons = document.querySelectorAll(".personal-gear .return-button");
+    status.textContent = "";
+    status.classList.remove("is-error");
+    buttons.forEach(control => control.disabled = true);
+    try {
+        const response = await fetch(`/v2/api/gear/${gearId}/return`, {method: "PATCH"});
+        const result = await response.json();
+        if (!response.ok || result.httpStatusCode >= 400) {
+            throw new Error(result.errorList?.[0] || result.description || "장비를 반납하지 못했어요.");
         }
-    }).then(response => {
-        if (response.ok) {
-            return response.json(); // 정상 응답인 경우 JSON 데이터를 반환
-        } else {
-            return response.json().then(errResponse => {
-                throw new Error(errResponse.errorList[0]); // 첫 번째 에러 메시지 반환
-            })
-        }
-    })
-        .then(() => {
-            window.location.reload();
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            alert(error.message); // 에러 메시지 alert
-        });
+        button.closest(".gear-card").remove();
+        status.textContent = "반납 완료되었습니다.";
+        await getMyGear();
+        fetchLateFee();
+    } catch (error) {
+        status.classList.add("is-error");
+        status.textContent = error.message || "장비를 반납하지 못했어요.";
+    } finally {
+        buttons.forEach(control => control.disabled = false);
+    }
 }
 
 
