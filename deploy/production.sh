@@ -15,7 +15,9 @@ git fetch --no-tags origin "$revision"
 git merge --ff-only "$revision"
 test "$(git rev-parse HEAD)" = "$revision"
 
-cat deploy/migrations/20261128_add_gear_details.sql deploy/migrations/20261129_add_board_category.sql |
+cat deploy/migrations/20261128_add_gear_details.sql \
+    deploy/migrations/20261129_add_board_category.sql \
+    deploy/migrations/20261129_add_minigame_rankings.sql |
     sudo -n docker exec -i vote_db sh -eu -c '
     MYSQL_PWD="${MARIADB_PASSWORD:-${MYSQL_PASSWORD:?}}" exec mariadb --batch \
         -u "${MARIADB_USER:-${MYSQL_USER:?}}" "${MARIADB_DATABASE:-${MYSQL_DATABASE:?}}"
@@ -26,11 +28,16 @@ start_app() {
         up -d --no-deps --no-build --pull never vote_spring
 }
 
-healthy() {
+api_returns_list() {
     curl --fail --silent --max-time 5 --resolve www.caufencing.com:443:127.0.0.1 \
-        'https://www.caufencing.com/v2/api/gear?fencingType=SABRE&gearType=MASK' |
+        "https://www.caufencing.com$1" |
         python3 -c 'import json,sys; r=json.load(sys.stdin); sys.exit(not (r["httpStatusCode"] == 200 and isinstance(r["data"], list)))' \
         2>/dev/null
+}
+
+healthy() {
+    api_returns_list '/v2/api/gear?fencingType=SABRE&gearType=MASK' &&
+        api_returns_list '/v2/api/minigame/ranking'
 }
 
 wait_for_app() {

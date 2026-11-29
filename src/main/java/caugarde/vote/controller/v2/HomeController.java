@@ -4,6 +4,7 @@ import caugarde.vote.model.enums.BoardCategory;
 import caugarde.vote.service.v2.impls.HomeBannerService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,7 +16,11 @@ import java.util.List;
 @RequiredArgsConstructor
 public class HomeController {
 
+    private static final BannerSlide MINIGAME_BANNER =
+            new BannerSlide("미니게임 하러가기", "/minigame", "/images/puang.png");
+
     private final ObjectProvider<HomeBannerService> banners;
+    private final Environment environment;
 
     @GetMapping()
     public String poll(Model model, @RequestParam(defaultValue = "") String loginError,
@@ -28,7 +33,16 @@ public class HomeController {
             default -> null;
         });
         HomeBannerService bannerService = banners.getIfAvailable();
-        model.addAttribute("homeBanners", bannerService == null ? List.of() : bannerService.list());
+        List<BannerSlide> homeBanners = bannerService == null
+                ? (environment.matchesProfiles("release") ? List.of(MINIGAME_BANNER) : List.of())
+                : bannerService.list().stream()
+                        .map(banner -> new BannerSlide(banner.title(), banner.url(),
+                                banner.hasImage() ? "/banners/" + banner.id() + "/image" : null))
+                        .toList();
+        model.addAttribute("homeBanners", homeBanners);
         return "vote/vote_index";
+    }
+
+    public record BannerSlide(String title, String url, String imageUrl) {
     }
 }
