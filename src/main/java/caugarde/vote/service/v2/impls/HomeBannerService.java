@@ -3,6 +3,7 @@ package caugarde.vote.service.v2.impls;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.env.Environment;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -18,26 +19,29 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
-@Profile("local")
+@Profile({"local", "release"})
 @RequiredArgsConstructor
 public class HomeBannerService {
 
     private static final BannerImage NO_IMAGE = new BannerImage("", new byte[0]);
 
     private final JdbcTemplate jdbc;
+    private final Environment environment;
 
     @PostConstruct
     void initialize() throws IOException {
-        jdbc.execute("""
-                CREATE TABLE IF NOT EXISTS home_banner (
-                    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-                    title VARCHAR(80) NOT NULL,
-                    target_url VARCHAR(1000) NOT NULL,
-                    image_type VARCHAR(20) NOT NULL,
-                    image_data MEDIUMBLOB NOT NULL,
-                    deleted_at DATETIME(6)
-                ) ENGINE=InnoDB
-                """);
+        if (environment.matchesProfiles("local")) {
+            jdbc.execute("""
+                    CREATE TABLE IF NOT EXISTS home_banner (
+                        id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                        title VARCHAR(80) NOT NULL,
+                        target_url VARCHAR(1000) NOT NULL,
+                        image_type VARCHAR(20) NOT NULL,
+                        image_data MEDIUMBLOB NOT NULL,
+                        deleted_at DATETIME(6)
+                    ) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4
+                    """);
+        }
         jdbc.update("""
                 INSERT INTO home_banner (id, title, target_url, image_type, image_data)
                 VALUES (1, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id
