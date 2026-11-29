@@ -69,9 +69,9 @@ public class Student {
     }
 
     public void updateInitialInfo(StudentUpdate.Request request) {
-        this.universityId = request.getUniversityId();
-        this.name = request.getName();
-        this.majority = request.getMajority();
+        this.universityId = request.getUniversityId().strip();
+        this.name = request.getName().strip();
+        this.majority = request.getMajority().strip();
         this.memberType = request.getMemberType();
         this.authorities = EnumSet.of(Role.USER);
         this.updatedAt = LocalDateTime.now();

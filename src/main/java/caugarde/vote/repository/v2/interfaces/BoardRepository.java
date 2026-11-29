@@ -2,6 +2,7 @@ package caugarde.vote.repository.v2.interfaces;
 
 import caugarde.vote.model.dto.board.BoardInfo;
 import caugarde.vote.model.entity.Board;
+import caugarde.vote.model.enums.BoardCategory;
 import org.springframework.data.domain.Slice;
 
 import java.util.List;
@@ -13,7 +14,9 @@ public interface BoardRepository {
 
     Optional<Board> findById(Long id);
 
-    Slice<BoardInfo.Response> getPages(Long cursorId, int size, Boolean closed);
+    Optional<Board> findByIdForUpdate(Long id);
+
+    Slice<BoardInfo.Response> getPages(Long cursorId, int size, Boolean closed, BoardCategory category);
 
     Slice<BoardInfo.Response> getUserPages(String email, Long cursorId, int size);
 

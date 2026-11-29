@@ -32,12 +32,17 @@ public class StudentRepositoryImpl implements StudentRepository {
 
     @Override
     public List<Student> findNotPending() {
-        return studentJpaRepository.findAllByNameIsNotNull();
+        return studentJpaRepository.findAllByNameIsNotNullAndDeletedAtIsNull();
     }
 
     @Override
     public Optional<Student> findByEmail(String email) {
         return studentJpaRepository.findByEmail(email);
+    }
+
+    @Override
+    public Optional<Student> findActiveByEmail(String email) {
+        return studentJpaRepository.findByEmailAndDeletedAtIsNull(email);
     }
 
     @Override

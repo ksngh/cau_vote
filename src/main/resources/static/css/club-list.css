@@ -107,3 +107,10 @@
 .club-list .ranking-table [data-rank="3"] .rank-number {color:#8c4f2f;}
 .club-list .ranking-table .rank-number,.club-list .ranking-table .attendance-count {font-variant-numeric:tabular-nums;}
 .club-list .line > a {font-size:14px}
+
+.application-heading { margin-top: 16px; }
+.club-list .home-banners { margin-top: 0; }
+.login-notice { margin: 0 0 16px; padding: 10px 12px; border: 1px solid #e4d0cd; border-radius: 7px; color: #852d25; }
+.board-categories { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0 6px; }
+.board-categories a { min-height: 38px; display: inline-flex; align-items: center; padding: 3px 10px; border-bottom: 2px solid transparent; color: #52606a; text-decoration: none; font-size: 13px; }
+.board-categories a[aria-current="page"] { border-color: #1658c9; color: #154fae; font-weight: 650; }

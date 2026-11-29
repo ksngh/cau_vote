@@ -7,6 +7,7 @@ import caugarde.vote.model.dto.board.BoardCreate;
 import caugarde.vote.model.dto.board.BoardInfo;
 import caugarde.vote.model.dto.board.BoardUpdate;
 import caugarde.vote.model.dto.student.CustomOAuthUser;
+import caugarde.vote.model.enums.BoardCategory;
 import caugarde.vote.service.v2.interfaces.BoardService;
 import caugarde.vote.service.v2.interfaces.VoteService;
 import jakarta.validation.Valid;
@@ -33,9 +34,10 @@ public class BoardApiController {
     @GetMapping("/board")
     public CustomApiResponse<Slice<BoardInfo.Response>> getBoard(@RequestParam(required = false) Long cursorId,
                                                                  @RequestParam(defaultValue = "10") int size,
-                                                                 @RequestParam(required = false) Boolean closed) {
+                                                                 @RequestParam(required = false) Boolean closed,
+                                                                 @RequestParam(required = false) BoardCategory category) {
 
-        Slice<BoardInfo.Response> response = boardService.getPages(cursorId, size, closed);
+        Slice<BoardInfo.Response> response = boardService.getPages(cursorId, size, closed, category);
         return CustomApiResponse.OK(ResSuccessCode.READ, response);
     }
 

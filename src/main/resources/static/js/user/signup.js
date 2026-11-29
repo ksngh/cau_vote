@@ -1,42 +1,37 @@
-document.addEventListener("DOMContentLoaded", function() {
-    // signup 함수 정의
-    function signup() {
-        const studentId = document.getElementById("studentId").value;
-        const name = document.getElementById("name").value;
-        const majority = document.getElementById("majority").value;
-        const memberType = document.querySelector('input[name="memberType"]:checked').value;
+const signupForm = document.getElementById('signup-form');
+const signupStatus = document.getElementById('signup-status');
+const signupButton = document.getElementById('signup-button');
 
-        // studentData 객체 생성
-        const studentData = {
-            universityId: studentId,
-            name: name,
-            majority: majority,
-            memberType: memberType
-        };
-
-        // API 요청
-        fetch("/v2/api/student", {
-            method: "PATCH",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(studentData)
-        })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error('Network response was not ok');
-                }
-                return response.json();
-            })
-            .then(data => {
-                window.location.href = "/"; // 원하는 URL로 이동
-            })
-            .catch(error => {
-                console.error('Error:', error);
-            });
+signupForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    signupStatus.textContent = '';
+    const data = new FormData(signupForm);
+    const request = {
+        universityId: data.get('studentId').trim(),
+        name: data.get('name').trim(),
+        majority: data.get('majority').trim(),
+        memberType: data.get('memberType')
+    };
+    if (!request.universityId || !request.name || !request.majority) {
+        signupStatus.textContent = '학번, 이름, 전공을 모두 입력해 주세요.';
+        return;
     }
 
-    // 버튼 클릭 시 signup 함수 호출
-    const button = document.getElementById("signup-button");
-    button.addEventListener("click", signup);
+    signupButton.disabled = true;
+    try {
+        const response = await fetch('/v2/api/student', {
+            method: 'PATCH',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(request),
+            redirect: 'manual'
+        });
+        const result = response.headers.get('content-type')?.includes('application/json') ? await response.json() : null;
+        if (!response.ok) {
+            throw new Error(result?.errorList?.[0] || '정보를 저장하지 못했어요. 로그인 상태를 확인해 주세요.');
+        }
+        window.location.assign('/');
+    } catch (error) {
+        signupStatus.textContent = error.message;
+        signupButton.disabled = false;
+    }
 });

@@ -37,3 +37,6 @@
 }
 
 .profile-fields .delete-button { color: #922f35; }
+
+#signup-status { margin: 0; color: #922f35; font-size: 14px; }
+#signup-status:empty { display: none; }

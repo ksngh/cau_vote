@@ -1,0 +1,35 @@
+.reaction-intro { margin: 8px 0 16px; color: #586677; font-size: 14px; }
+.reaction-progress { margin: 0 0 9px; color: #354962; font-size: 14px; }
+.reaction-progress strong { margin-left: 4px; font-variant-numeric: tabular-nums; }
+.reaction-game .reaction-stage {
+    display: grid;
+    width: 100%;
+    min-height: clamp(220px, 62vw, 340px);
+    place-content: center;
+    justify-items: center;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid #d5e0ec;
+    border-radius: 14px;
+    background: #f5f8fc;
+    color: #243650;
+    text-align: center;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+.reaction-stage > strong { font-size: clamp(24px, 7vw, 34px); }
+.reaction-stage > span:last-child { color: #48566b; font-size: 14px; }
+.reaction-light { width: 14px; height: 14px; border-radius: 50%; background: #a6b7cc; }
+.reaction-stage[data-state="waiting"] { background: #fff3ef; }
+.reaction-stage[data-state="waiting"] .reaction-light { background: #ad4e3e; }
+.reaction-stage[data-state="signal"] { background: #d9f6e8; border-color: #67ae97; }
+.reaction-stage[data-state="signal"] .reaction-light { background: #137550; }
+
+.reaction-save-status, #game-ranking-status { margin: 9px 0 0; color: #586677; font-size: 13px; }
+.reaction-save-status:empty, #game-ranking-status:empty { display: none; }
+.reaction-retry { margin-top: 8px; padding: 5px 0; border: 0; background: transparent; text-decoration: underline; }
+.reaction-ranking { margin-top: 21px; padding-top: 14px; border-top: 1px solid #dce5ef; }
+.reaction-ranking summary { cursor: pointer; color: #243650; font-size: 14px; font-weight: 650; }
+.reaction-ranking table { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 14px; }
+.reaction-ranking th, .reaction-ranking td { padding: 8px 6px; border-bottom: 1px solid #e5ebf3; text-align: left; }
+.reaction-ranking tr > :last-child { text-align: right; white-space: nowrap; }

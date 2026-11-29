@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" th:content="${csrfToken}">
+    <meta name="csrf-header" th:content="${csrfHeader}">
+    <title>미니게임 | CHUNG-ANG GARDE</title>
+    <link rel="icon" href="/favicon.ico">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/reaction.css}">
+    <script th:src="@{/js/game/reaction.js}" defer></script>
+</head>
+<body class="club-list">
+<th:block th:replace="~{common/header::headerLayout}"></th:block>
+<main class="reaction-game" th:attr="data-ranked=${rankedPlay}">
+    <h1>미니게임</h1>
+    <p class="reaction-intro">초록 신호가 켜지면 누르세요. 먼저 누르면 탈락하고, 성공한 5회의 평균으로 순위를 매겨요.</p>
+    <p class="reaction-progress">기록 <strong id="game-progress">0 / 5</strong></p>
+    <button id="game-stage" class="reaction-stage" type="button" data-state="idle">
+        <span class="reaction-light" aria-hidden="true"></span>
+        <strong id="game-message" aria-live="polite">시작</strong>
+        <span id="game-hint">눌러서 첫 회차 시작</span>
+    </button>
+
+    <p class="reaction-save-status" id="game-save-status" role="status"
+       th:text="${rankedPlay ? '' : '로그인하면 부원 순위에 기록됩니다.'}"></p>
+    <button class="reaction-retry" id="game-save-retry" type="button" hidden>기록 다시 저장</button>
+
+    <details class="reaction-ranking" id="game-ranking">
+        <summary>부원 순위 보기</summary>
+        <p id="game-ranking-status" role="status"></p>
+        <button class="reaction-retry" id="game-ranking-retry" type="button" hidden>순위 다시 불러오기</button>
+        <table id="game-ranking-table" aria-label="미니게임 부원 순위" hidden>
+            <thead><tr><th scope="col">순위</th><th scope="col">부원</th><th scope="col">최고 평균</th></tr></thead>
+            <tbody id="game-ranking-rows"></tbody>
+        </table>
+    </details>
+</main>
+<th:block th:replace="~{common/footer::footerLayout}"></th:block>
+</body>
+</html>

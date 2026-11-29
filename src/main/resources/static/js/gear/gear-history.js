@@ -82,17 +82,11 @@ function renderTable(rentalGears) {
         const rentalDate = gear.rentalDate ? new Date(gear.rentalDate).toLocaleDateString() : '-';
         const returnDate = gear.returnDate ? new Date(gear.returnDate).toLocaleDateString() : '-';
 
-        const row = `
-            <tr>
-                <td>${fencingTypeKor}</td>
-                <td>${gear.num}</td>
-                <td>${gearTypeKor}</td>
-                <td>${gear.studentName}</td>
-                <td>${rentalDate}</td>
-                <td>${returnDate}</td>
-            </tr>
-        `;
-        tableBody.innerHTML += row;
+        const row = tableBody.insertRow();
+        [fencingTypeKor, gear.num, gearTypeKor, gear.studentName, rentalDate, returnDate].forEach(value => {
+            const cell = row.insertCell();
+            cell.textContent = value ?? '—';
+        });
     });
 }
 

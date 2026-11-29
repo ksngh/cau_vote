@@ -81,16 +81,11 @@ function renderTable(rentalGears) {
         const gearTypeKor = gearTypeTranslations[gear.gearType] || gear.gearType;
         const rentalDate = gear.rentalDate ? new Date(gear.rentalDate).toLocaleDateString() : '-';
 
-        const row = `
-            <tr>
-                <td>${fencingTypeKor}</td>
-                <td>${gear.num}</td>
-                <td>${gearTypeKor}</td>
-                <td>${gear.studentName}</td>
-                <td>${rentalDate}</td>
-            </tr>
-        `;
-        tableBody.innerHTML += row;
+        const row = tableBody.insertRow();
+        [fencingTypeKor, gear.num, gearTypeKor, gear.studentName, rentalDate].forEach(value => {
+            const cell = row.insertCell();
+            cell.textContent = value ?? '—';
+        });
     });
 }
 

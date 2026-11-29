@@ -55,6 +55,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const voteData = {
             title: title,
             content: content,
+            category: document.getElementById('category').value,
             limitPeople: limitPeople,
             startDate: startDate,
             endDate: endDate
@@ -72,7 +73,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     return response.json(); // 정상 응답인 경우 JSON 데이터를 반환
                 } else {
                     return response.json().then(errResponse => {
-                        throw new Error(errResponse.errorList[0]); // 첫 번째 에러 메시지 반환
+                        throw new Error(errResponse.errorList?.[0] || errResponse.description || '투표를 생성하지 못했어요.'); // 첫 번째 에러 메시지 반환
                     })
                 }
             })

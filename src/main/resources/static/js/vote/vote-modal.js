@@ -47,7 +47,8 @@ function voteModal(attendanceInfo) {
             for (const attendee of attendanceInfo.data) {
                 const listItem = document.createElement('li');
                 const nameParts = [admin ? attendee.universityId : null, attendee.majority, attendee.name];
-                listItem.textContent = nameParts.filter(Boolean).join(' ') + ' / ' + attendee.fencingType;
+                const discipline = disciplines[attendee.fencingType];
+                listItem.textContent = [nameParts.filter(Boolean).join(' '), discipline].filter(Boolean).join(' / ');
                 voteList.appendChild(listItem);
             }
         })

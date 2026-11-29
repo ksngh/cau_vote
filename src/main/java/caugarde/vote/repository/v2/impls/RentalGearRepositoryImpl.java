@@ -35,8 +35,8 @@ public class RentalGearRepositoryImpl implements RentalGearRepository {
     }
 
     @Override
-    public Optional<RentalGear> findByStudentAndGear(Student student, Gear gear) {
-        return rentalGearJpaRepository.findByGearAndStudentAndReturnedAtIsNull(gear, student);
+    public List<RentalGear> findOpenByGearForUpdate(Gear gear) {
+        return rentalGearJpaRepository.findOpenByGearForUpdate(gear);
     }
 
     @Override
@@ -52,7 +52,7 @@ public class RentalGearRepositoryImpl implements RentalGearRepository {
 
     @Override
     public Optional<RentalGear> findByGear(Gear gear) {
-        return rentalGearJpaRepository.findByGearAndReturnedAtIsNull(gear);
+        return rentalGearJpaRepository.findFirstByGearAndReturnedAtIsNullOrderByIdDesc(gear);
     }
 
     @Override

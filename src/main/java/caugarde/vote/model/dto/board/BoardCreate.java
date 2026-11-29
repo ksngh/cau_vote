@@ -1,6 +1,7 @@
 package caugarde.vote.model.dto.board;
 
 import jakarta.validation.constraints.*;
+import caugarde.vote.model.enums.BoardCategory;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -17,6 +18,8 @@ public class BoardCreate {
 
         @NotBlank(message = "내용은 필수 입력 값입니다.")
         private String content;
+
+        private BoardCategory category;
 
         @NotNull(message = "인원 제한은 필수 입력 값입니다.")
         @Min(value = 1, message = "참여 가능 인원은 1명 이상이어야 합니다.")

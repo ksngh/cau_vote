@@ -15,6 +15,8 @@ public interface StudentRepository {
 
     Optional<Student> findByEmail(String email);
 
+    Optional<Student> findActiveByEmail(String email);
+
     Optional<Student> findById(Long id);
 
     Slice<StudentInfo.Response> pageStudents(Long cursorId,int size);

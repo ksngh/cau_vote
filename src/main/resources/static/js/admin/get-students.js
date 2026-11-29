@@ -81,13 +81,10 @@ function updateStudentTable(students) {
             role = "임시 부원";
         }
 
-        row.innerHTML = `
-            <td>${student.name}</td>
-            <td>${student.majority}</td>
-            <td>${student.universityId}</td>
-            <td>${student.overdueFine}</td>
-            <td>${role}</td>
-        `;
+        [student.name, student.majority, student.universityId, student.overdueFine, role].forEach(value => {
+            const cell = row.insertCell();
+            cell.textContent = value ?? '—';
+        });
 
         // 행 클릭 시 해당 학생 상세 페이지로 이동
         row.addEventListener("click", function () {

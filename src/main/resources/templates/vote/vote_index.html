@@ -4,23 +4,51 @@
     <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="중앙가르드 훈련 투표">
+    <meta property="og:title" content="중앙가르드 참여 신청">
     <meta property="og:description" content="한국의 중앙에서 세계의 중앙으로!">
     <meta property="og:image" content="https://www.caufencing.com/images/puang.png">
     <meta property="og:url" content="https://www.caufencing.com/">
     <meta property="og:site_name" content="중앙가르드">
     <meta property="og:locale" content="ko_KR">
-    <title>중앙가르드 훈련 투표</title>
+    <title>중앙가르드 참여 신청</title>
     <link rel="stylesheet" th:href="@{/css/header.css}"> <!-- Header 관련 CSS -->
     <link rel="stylesheet" th:href="@{/css/club-list.css}">
+    <link th:if="${!homeBanners.isEmpty()}" rel="stylesheet" th:href="@{/css/banners.css}">
     <link href="/favicon.ico" rel="icon"> <!-- 파비콘 -->
     <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1.5.1/dist/sockjs.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
 </head>
 <body class="club-list">
 <th:block th:replace="~{common/header::headerLayout}"></th:block>
-<main>
-    <div class="line"><h1>훈련 신청</h1><a id="create-board" href="/post" hidden>+ 투표 만들기</a></div>
+<main th:attr="data-category=${selectedCategory}">
+    <p th:if="${loginNotice}" class="login-notice" role="alert" th:text="${loginNotice}"></p>
+    <section th:if="${!homeBanners.isEmpty()}" class="home-banners" aria-label="홈 배너">
+        <div class="banner-track" id="banner-track">
+            <a th:each="banner : ${homeBanners}" th:href="${banner.url}" class="banner-slide"
+               th:classappend="${banner.hasImage ? '' : 'banner-without-image'}" draggable="false">
+                <strong class="banner-title" th:text="${banner.title}"></strong>
+                <img th:if="${banner.hasImage}" th:src="@{/banners/{id}/image(id=${banner.id})}" alt="" draggable="false">
+            </a>
+        </div>
+        <button th:if="${homeBanners.size() > 1}" class="banner-arrow banner-prev" type="button"
+                aria-label="이전 배너" aria-controls="banner-track" disabled>‹</button>
+        <button th:if="${homeBanners.size() > 1}" class="banner-arrow banner-next" type="button"
+                aria-label="다음 배너" aria-controls="banner-track">›</button>
+        <div class="banner-dots" role="group" aria-label="배너 선택">
+            <button th:each="banner, item : ${homeBanners}" type="button" aria-controls="banner-track"
+                    th:aria-label="|배너 ${item.count}|" th:attr="aria-current=${item.first}"></button>
+        </div>
+    </section>
+    <div class="line application-heading">
+        <h1>참여 신청</h1>
+        <a id="create-board" href="/post" hidden>+ 투표 만들기</a>
+    </div>
+    <nav class="board-categories" aria-label="참여 유형">
+        <a th:href="@{/}" th:attr="aria-current=${selectedCategory == '' ? 'page' : null}">모두</a>
+        <a th:href="@{/(category='REGULAR')}" th:attr="aria-current=${selectedCategory == 'REGULAR' ? 'page' : null}">정기 훈련</a>
+        <a th:href="@{/(category='EVENT')}" th:attr="aria-current=${selectedCategory == 'EVENT' ? 'page' : null}">행사</a>
+        <a th:href="@{/(category='FRIENDLY')}" th:attr="aria-current=${selectedCategory == 'FRIENDLY' ? 'page' : null}">교류전</a>
+    </nav>
     <th:block th:replace="~{vote/board_list :: boards(false)}"></th:block>
 </main>
 
@@ -28,4 +56,5 @@
 <script src="/js/vote/vote-modal.js"></script>
 <script src="/js/polling/socket.js"></script>
 <script src="/js/vote/vote-card.js"></script>
+<script th:if="${homeBanners.size() > 1}" th:src="@{/js/banner-carousel.js}" defer></script>
 </body></html>

@@ -23,7 +23,7 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public Student getByEmail(String email) {
-        return studentRepository.findByEmail(email).orElseThrow(() -> new CustomApiException(ResErrorCode.BAD_REQUEST, "해당하는 이메일을 찾을 수 없습니다."));
+        return studentRepository.findActiveByEmail(email).orElseThrow(() -> new CustomApiException(ResErrorCode.BAD_REQUEST, "해당하는 이메일을 찾을 수 없습니다."));
     }
 
     @Override

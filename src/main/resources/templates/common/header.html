@@ -7,7 +7,7 @@
     </div>
 
     <nav class="club-tabs" aria-label="주 메뉴">
-        <a href="/">훈련 신청</a>
+        <a href="/">참여 신청</a>
         <a href="/gear">장비 대여</a>
         <a href="/ranking">출석 순위</a>
     </nav>
@@ -29,6 +29,7 @@
             <ul>
                 <li><a href="/post">투표 생성</a></li>
                 <li><a href="/gear/manage">장비 관리</a></li>
+                <li th:if="${@environment.matchesProfiles('local')}"><a th:href="@{/admin/banners}">배너 관리</a></li>
                 <li><a href="/gear/status">대여 현황</a></li>
                 <li><a href="/gear/history">대여 기록</a></li>
                 <li><a href="/admin/student">부원 관리</a></li>

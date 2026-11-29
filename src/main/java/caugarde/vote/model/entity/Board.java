@@ -3,6 +3,7 @@ package caugarde.vote.model.entity;
 import caugarde.vote.model.dto.board.BoardCreate;
 import caugarde.vote.model.dto.board.BoardUpdate;
 import caugarde.vote.model.enums.BoardStatus;
+import caugarde.vote.model.enums.BoardCategory;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -30,6 +31,10 @@ public class Board {
     @Column(name = "STATUS", nullable = false, length = 30)
     @Enumerated(EnumType.STRING)
     private BoardStatus status;
+
+    @Column(name = "CATEGORY", nullable = false, columnDefinition = "varchar(24) default 'REGULAR'")
+    @Enumerated(EnumType.STRING)
+    private BoardCategory category;
 
     @Column(name = "LIMIT_PEOPLE", nullable = false)
     private Integer limitPeople;
@@ -63,6 +68,7 @@ public class Board {
         this.title = request.getTitle();
         this.createdBy = student;
         this.content = request.getContent();
+        this.category = request.getCategory() == null ? BoardCategory.REGULAR : request.getCategory();
         this.limitPeople = request.getLimitPeople();
         this.startDate = request.getStartDate();
         this.endDate = request.getEndDate();
@@ -77,6 +83,7 @@ public class Board {
     public void update(BoardUpdate.Request request,String email,BoardStatus status) {
         this.title= request.getTitle();
         this.content= request.getContent();
+        if (request.getCategory() != null) this.category = request.getCategory();
         this.limitPeople = request.getLimitPeople();
         this.status= status;
         this.startDate = request.getStartDate();
