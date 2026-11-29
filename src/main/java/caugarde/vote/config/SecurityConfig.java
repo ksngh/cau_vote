@@ -34,7 +34,7 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        if (environment.matchesProfiles("local")) {
+        if (environment.matchesProfiles("local", "release")) {
             http.csrf(csrf -> csrf
                         .csrfTokenRepository(new CookieCsrfTokenRepository())
                         // The JWT filter authenticates every request, including page assets and API reads.

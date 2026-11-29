@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@Profile("local")
+@Profile({"local", "release"})
 @RequiredArgsConstructor
 @RequestMapping("/v2/api/minigame")
 public class MiniGameApiController {

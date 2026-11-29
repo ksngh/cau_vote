@@ -4,21 +4,24 @@ import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.DependsOn;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.env.Environment;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
 @Repository
-@Profile("local")
+@Profile({"local", "release"})
 @DependsOn("entityManagerFactory")
 @RequiredArgsConstructor
 public class ReactionScoreRepository {
 
     private final JdbcTemplate jdbc;
+    private final Environment environment;
 
     @PostConstruct
     void initialize() {
+        if (!environment.matchesProfiles("local")) return;
         jdbc.execute("""
                 CREATE TABLE IF NOT EXISTS minigame_reaction_score (
                     student_id BIGINT PRIMARY KEY,

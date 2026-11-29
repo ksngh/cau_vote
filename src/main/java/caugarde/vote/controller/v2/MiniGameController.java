@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestAttribute;
 
 @Controller
-@Profile("local")
+@Profile({"local", "release"})
 public class MiniGameController {
 
     @GetMapping("/minigame")

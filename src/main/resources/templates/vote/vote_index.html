@@ -25,9 +25,9 @@
     <section th:if="${!homeBanners.isEmpty()}" class="home-banners" aria-label="홈 배너">
         <div class="banner-track" id="banner-track">
             <a th:each="banner : ${homeBanners}" th:href="${banner.url}" class="banner-slide"
-               th:classappend="${banner.hasImage ? '' : 'banner-without-image'}" draggable="false">
+               th:classappend="${banner.imageUrl == null ? 'banner-without-image' : ''}" draggable="false">
                 <strong class="banner-title" th:text="${banner.title}"></strong>
-                <img th:if="${banner.hasImage}" th:src="@{/banners/{id}/image(id=${banner.id})}" alt="" draggable="false">
+                <img th:if="${banner.imageUrl}" th:src="@{${banner.imageUrl}}" alt="" draggable="false">
             </a>
         </div>
         <button th:if="${homeBanners.size() > 1}" class="banner-arrow banner-prev" type="button"
