@@ -25,7 +25,7 @@ import java.net.URI;
 import java.util.Map;
 
 @Controller
-@Profile("local")
+@Profile({"local", "release"})
 @RequiredArgsConstructor
 public class HomeBannerController {
 

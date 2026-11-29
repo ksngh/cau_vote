@@ -4,6 +4,7 @@ html {
 }
 
 body.club-list {
+    --club-tab-active-color: #226553;
     max-width: 650px;
     margin: 0 auto;
     background: #fff;
@@ -101,8 +102,8 @@ body.club-list {
 }
 
 .club-tabs a[aria-current="page"] {
-    border-color: #226553;
-    color: #226553;
+    border-color: var(--club-tab-active-color);
+    color: var(--club-tab-active-color);
     font-weight: 750;
 }
 

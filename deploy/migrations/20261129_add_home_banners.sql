@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS home_banner (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(80) NOT NULL,
+    target_url VARCHAR(1000) NOT NULL,
+    image_type VARCHAR(20) NOT NULL,
+    image_data MEDIUMBLOB NOT NULL,
+    deleted_at DATETIME(6)
+) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4;
