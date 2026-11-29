@@ -13,7 +13,7 @@
     <section th:unless="${personal}" id="past-section" class="history-section" aria-label="지난 투표" tabindex="-1" hidden>
         <div id="past-boards"></div>
         <p id="past-board-status" class="feedback" role="status"></p>
-        <button id="more-past-boards" class="quiet-action" type="button" hidden>지난 투표 더 보기</button>
+        <button id="more-past-boards" class="show-history" type="button" hidden>지난 투표 더 보기</button>
     </section>
     <section th:if="${personal}" class="personal-history" aria-label="신청한 투표 목록">
         <div id="joined-boards"></div>
