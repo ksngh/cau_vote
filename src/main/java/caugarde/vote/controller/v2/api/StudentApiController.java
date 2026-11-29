@@ -14,6 +14,7 @@ import caugarde.vote.service.v2.interfaces.RentalGearService;
 import caugarde.vote.service.v2.interfaces.StudentService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Slice;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -32,7 +33,7 @@ public class StudentApiController {
 
     @PatchMapping("/student")
     public CustomApiResponse<Void> initialUpdateStudent(@AuthenticationPrincipal CustomOAuthUser user,
-                                                        @RequestBody StudentUpdate.Request request) {
+                                                        @Valid @RequestBody StudentUpdate.Request request) {
         studentService.update(user.getName(), request);
         return CustomApiResponse.OK(ResSuccessCode.UPDATED);
     }

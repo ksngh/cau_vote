@@ -273,7 +273,7 @@ html:has(.account-menu[open]) {
     color: #62696d;
 }
 
-.club-list .vote-fields :is(input, textarea),
+.club-list .vote-fields :is(input, select, textarea),
 .club-list .profile-fields :is(input:not([type="radio"]), select) {
     width: 100%;
     min-height: 44px;

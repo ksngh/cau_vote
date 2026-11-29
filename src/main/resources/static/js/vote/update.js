@@ -13,7 +13,7 @@ function updateVote(voteData, id) {
                 return response.json(); // 정상 응답인 경우 JSON 데이터를 반환
             } else {
                 return response.json().then(errResponse => {
-                    throw new Error(errResponse.errorList[0]); // 첫 번째 에러 메시지 반환
+                    throw new Error(errResponse.errorList?.[0] || errResponse.description || '투표를 수정하지 못했어요.'); // 첫 번째 에러 메시지 반환
                 })
             }
         })
@@ -61,6 +61,13 @@ function rendering() {
                 <label for="content">내용</label>
                 <textarea id="content" name="content" required></textarea>
 
+                <label for="category">참여 유형</label>
+                <select id="category" name="category" required>
+                    <option value="REGULAR">정기 훈련</option>
+                    <option value="EVENT">행사</option>
+                    <option value="FRIENDLY">교류전</option>
+                </select>
+
                 <label for="limitPeople">참여 인원 제한</label>
                 <input type="number" id="limitPeople" name="limitPeople" required>
 
@@ -77,6 +84,7 @@ function rendering() {
             pollContainer.innerHTML = htmlContent;
             pollContainer.querySelector("#title").value = data.title;
             pollContainer.querySelector("#content").value = data.content;
+            pollContainer.querySelector("#category").value = data.category || "REGULAR";
             pollContainer.querySelector("#limitPeople").value = data.limitPeople;
             pollContainer.querySelector("#startDate").value = defaultStartDate;
             pollContainer.querySelector("#endDate").value = defaultEndDate;
@@ -117,8 +125,8 @@ function rendering() {
                     return;
                 }
 
-                const startDate = new Date(startDateInput + ":00").toISOString();
-                const endDate = new Date(endDateInput + ":00").toISOString();
+                const startDate = startDateInput;
+                const endDate = endDateInput;
 
                 if (startDate >= endDate) {
                     alert('시작 날짜는 마감 날짜보다 빨라야 합니다.');
@@ -129,6 +137,7 @@ function rendering() {
                 const voteData = {
                     title: title,
                     content: content,
+                    category: document.getElementById('category').value,
                     limitPeople: limitPeople,
                     startDate: startDate,
                     endDate: endDate

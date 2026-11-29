@@ -1,13 +1,11 @@
 package caugarde.vote.common.filter;
 
 import caugarde.vote.common.exception.api.CustomApiException;
-import caugarde.vote.common.response.ResErrorCode;
 import caugarde.vote.common.util.CookieUtil;
 import caugarde.vote.common.util.JwtUtil;
 import caugarde.vote.model.dto.student.CustomOAuthUser;
 import caugarde.vote.model.entity.Student;
-import caugarde.vote.model.enums.Role;
-import caugarde.vote.service.v2.interfaces.StudentService;
+import caugarde.vote.repository.v2.interfaces.StudentRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
@@ -23,7 +21,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 @RequiredArgsConstructor
@@ -31,7 +28,7 @@ import java.util.Map;
 @Slf4j(topic = "JWT 검증 및 인가")
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-    private final StudentService studentService;
+    private final StudentRepository studentRepository;
     private final JwtUtil jwtUtil;
     private final CookieUtil cookieUtil;
 
@@ -44,7 +41,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             String email = readEmail(token, request, response);
             if (email != null) {
-                authenticateUser(email);
+                authenticateUser(email, request, response);
             } else {
                 SecurityContextHolder.clearContext();
             }
@@ -68,21 +65,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
     }
 
-    private void authenticateUser(String email) {
-        if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            Student student = studentService.getByEmail(email);
-//            validatePending(student);
-            CustomOAuthUser oAuthUser = new CustomOAuthUser(student);
-            UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(oAuthUser, "", oAuthUser.getAuthorities());
-            SecurityContextHolder.getContext().setAuthentication(authenticationToken);
-        }
-    }
+    private void authenticateUser(String email, HttpServletRequest request, HttpServletResponse response) {
+        if (SecurityContextHolder.getContext().getAuthentication() != null) return;
 
-    private void validatePending(Student student) {
-        if (student.getAuthorities().stream()
-                .anyMatch(role -> role.equals(Role.PENDING_USER))) {
-            throw new CustomApiException(ResErrorCode.PENDING_AUTHORIZED, "사용자 정보를 입력해주세요.");
+        Student student = studentRepository.findActiveByEmail(email).orElse(null);
+        if (student == null) {
+            cookieUtil.deleteCookie(response, request.isSecure());
+            return;
         }
+        CustomOAuthUser user = new CustomOAuthUser(student);
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(user, "", user.getAuthorities()));
     }
 
     private void handleException(HttpServletResponse response, CustomApiException ex) throws IOException {

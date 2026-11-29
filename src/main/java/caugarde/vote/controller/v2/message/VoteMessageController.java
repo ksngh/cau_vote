@@ -1,9 +1,10 @@
 package caugarde.vote.controller.v2.message;
 
+import caugarde.vote.common.exception.websocket.CustomWebSocketException;
+import caugarde.vote.common.response.ResErrorCode;
 import caugarde.vote.model.dto.vote.VoteCreate;
 import caugarde.vote.model.dto.vote.VoteResult;
 import caugarde.vote.model.entity.Board;
-import caugarde.vote.model.entity.Vote;
 import caugarde.vote.service.v2.interfaces.BoardService;
 import caugarde.vote.service.v2.interfaces.VoteService;
 import jakarta.validation.Valid;
@@ -28,7 +29,7 @@ public class VoteMessageController {
     public void vote(@DestinationVariable Long boardId,
                      @Payload @Valid VoteCreate.Request request,
                      Principal principal) {
-        String email = principal.getName();
+        String email = requireEmail(principal);
         voteService.create(boardId, request, email);
         messagingTemplate.convertAndSendToUser(email, "/topic/vote/result", VoteResult.SuccessMessage.vote(boardId));
         sendVoteCountUpdate(boardId);
@@ -37,11 +38,17 @@ public class VoteMessageController {
     @MessageMapping("/board/{boardId}/vote/cancel")
     public void cancelVote(@DestinationVariable Long boardId,
                            Principal principal) {
-        String email = principal.getName();
-        Vote vote = voteService.getByBoardAndStudent(boardId, email);
-        voteService.delete(vote);
+        String email = requireEmail(principal);
+        voteService.cancel(boardId, email);
         messagingTemplate.convertAndSendToUser(email, "/topic/vote/result", VoteResult.SuccessMessage.cancel(boardId));
         sendVoteCountUpdate(boardId);
+    }
+
+    private String requireEmail(Principal principal) {
+        if (principal == null) {
+            throw new CustomWebSocketException(ResErrorCode.UNAUTHORIZED, "로그인 후 신청해 주세요.");
+        }
+        return principal.getName();
     }
 
     private void sendVoteCountUpdate(Long boardId) {

@@ -3,9 +3,7 @@ package caugarde.vote.service.v2.interfaces;
 import caugarde.vote.model.dto.gear.GearInfo;
 import caugarde.vote.model.dto.rentalgear.RentalGearDetails;
 import caugarde.vote.model.dto.rentalgear.RentalGearHistory;
-import caugarde.vote.model.entity.Gear;
 import caugarde.vote.model.entity.RentalGear;
-import caugarde.vote.model.entity.Student;
 import org.springframework.data.domain.Slice;
 
 import java.time.LocalDateTime;
@@ -18,8 +16,6 @@ public interface RentalGearService {
     void returnGear(Long gearId, String email);
 
     void returnAllGear(String email);
-
-    RentalGear getByStudentAndGear(Student student, Gear gear);
 
     void getOverDueRentals();
 

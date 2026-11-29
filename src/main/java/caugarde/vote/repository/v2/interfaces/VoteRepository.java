@@ -16,7 +16,7 @@ public interface VoteRepository {
 
     Long countVoteByBoard(Board board);
 
-    Optional<Vote> findVoteByBoardAndStudent(Board board, Student student);
+    List<Vote> findVotesByBoardAndStudent(Board board, Student student);
 
     List<Vote> findByBoard(Board board);
 

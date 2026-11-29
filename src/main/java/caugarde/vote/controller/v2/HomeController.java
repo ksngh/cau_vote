@@ -1,15 +1,34 @@
 package caugarde.vote.controller.v2;
 
+import caugarde.vote.model.enums.BoardCategory;
+import caugarde.vote.service.v2.impls.HomeBannerService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import java.util.List;
 
 @Controller
 @RequiredArgsConstructor
 public class HomeController {
 
+    private final ObjectProvider<HomeBannerService> banners;
+
     @GetMapping()
-    public String poll() {
+    public String poll(Model model, @RequestParam(defaultValue = "") String loginError,
+                       @RequestParam(required = false) BoardCategory category) {
+        model.addAttribute("selectedCategory", category == null ? "" : category.name());
+        model.addAttribute("loginNotice", switch (loginError) {
+            case "email" -> "카카오에서 확인된 이메일을 받지 못했어요. 이메일 제공 설정을 확인해 주세요.";
+            case "removed" -> "삭제된 부원 계정이에요. 동아리 관리자에게 문의해 주세요.";
+            case "failed" -> "카카오 로그인을 완료하지 못했어요. 다시 시도해 주세요.";
+            default -> null;
+        });
+        HomeBannerService bannerService = banners.getIfAvailable();
+        model.addAttribute("homeBanners", bannerService == null ? List.of() : bannerService.list());
         return "vote/vote_index";
     }
 }

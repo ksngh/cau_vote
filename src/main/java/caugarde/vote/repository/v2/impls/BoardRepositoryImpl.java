@@ -6,6 +6,7 @@ import caugarde.vote.model.entity.QBoard;
 import caugarde.vote.model.entity.QStudent;
 import caugarde.vote.model.entity.QVote;
 import caugarde.vote.model.enums.BoardStatus;
+import caugarde.vote.model.enums.BoardCategory;
 import caugarde.vote.repository.v2.interfaces.BoardRepository;
 import caugarde.vote.repository.v2.interfaces.jpa.BoardJpaRepository;
 import com.querydsl.core.types.Projections;
@@ -46,21 +47,27 @@ public class BoardRepositoryImpl implements BoardRepository {
     }
 
     @Override
-    public Slice<BoardInfo.Response> getPages(Long cursorId, int size, Boolean closed) {
+    public Optional<Board> findByIdForUpdate(Long id) {
+        return boardJpaRepository.findByIdForUpdate(id);
+    }
+
+    @Override
+    public Slice<BoardInfo.Response> getPages(Long cursorId, int size, Boolean closed, BoardCategory category) {
         List<BoardInfo.Response> items = queryFactory
                 .select(Projections.constructor(
                         BoardInfo.Response.class,
                         qBoard.id,
                         qBoard.title,
                         qBoard.content,
-                        qBoard.status,
                         qBoard.limitPeople,
                         qBoard.startDate,
-                        qBoard.endDate
+                        qBoard.endDate,
+                        qBoard.category
                 ))
                 .from(qBoard)
-                .where(beforeBoard(cursorId, qBoard.createdAt), isNotDeleted(), matchesClosed(closed))
-                .orderBy(qBoard.createdAt.desc(), qBoard.id.desc())
+                .where(beforeBoard(cursorId, qBoard.endDate), isNotDeleted(), matchesClosed(closed),
+                        category == null ? null : qBoard.category.eq(category))
+                .orderBy(qBoard.endDate.desc(), qBoard.id.desc())
                 .limit(size + 1)  // 다음 페이지 여부 확인을 위해 요청 개수보다 +1
                 .fetch();
 
@@ -83,11 +90,12 @@ public class BoardRepositoryImpl implements BoardRepository {
                         qBoard.id,
                         qBoard.title,
                         qBoard.content,
-                        qBoard.status,
                         qBoard.limitPeople,
                         qBoard.startDate,
-                        qBoard.endDate
+                        qBoard.endDate,
+                        qBoard.category
                 ))
+                .distinct()
                 .from(qVote) // `vote` 테이블을 기준으로 시작
                 .join(qStudent).on(qVote.student.id.eq(qStudent.id)) // `vote` → `student` JOIN
                 .join(qBoard).on(qVote.board.id.eq(qBoard.id)) // `vote` → `board` JOIN
@@ -168,7 +176,8 @@ public class BoardRepositoryImpl implements BoardRepository {
 
     private BooleanExpression matchesClosed(Boolean closed) {
         if (closed == null) return null;
-        return closed ? qBoard.status.eq(BoardStatus.INACTIVE) : qBoard.status.ne(BoardStatus.INACTIVE);
+        LocalDateTime now = LocalDateTime.now();
+        return closed ? qBoard.endDate.loe(now) : qBoard.endDate.gt(now);
     }
 
     private BooleanExpression isVoteNotDeleted() {

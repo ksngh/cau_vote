@@ -36,7 +36,7 @@ public class RentalGearServiceImpl implements RentalGearService {
         Student student = studentService.getByEmail(email);
         validateLateFee(student);
         Gear gear = gearService.getByIdForUpdate(gearId);
-        if (gear.getStatus() != GearStatus.AVAILABLE) {
+        if (gear.getStatus() != GearStatus.AVAILABLE || !rentalGearRepository.findOpenByGearForUpdate(gear).isEmpty()) {
             throw new CustomApiException(ResErrorCode.BAD_REQUEST, "대여할 수 없는 장비입니다.");
         }
         gear.rental();
@@ -49,17 +49,21 @@ public class RentalGearServiceImpl implements RentalGearService {
     public void returnGear(Long gearId, String email) {
         Gear gear = gearService.getByIdForUpdate(gearId);
         Student student = studentService.getByEmail(email);
-        validateRentalStatus(gear);
-        RentalGear rentalGear = getByStudentAndGear(student, gear);
-        gear.returnGear();
-        rentalGear.returnGear();
+        if (!returnStudentRentals(gear, student)) {
+            throw new CustomApiException(ResErrorCode.NOT_FOUND, "해당 장비 대여 내역이 없습니다.");
+        }
     }
 
     @Override
     @Transactional
     public void returnAllGear(String email) {
         Student student = studentService.getByEmail(email);
-        rentalGearRepository.findByStudentAndReturnedAtIsNull(student).forEach(RentalGear::returnGear);
+        List<Long> gearIds = rentalGearRepository.findByStudentAndReturnedAtIsNull(student).stream()
+                .map(rental -> rental.getGear().getId())
+                .distinct().sorted().toList();
+        for (Long gearId : gearIds) {
+            returnStudentRentals(gearService.getByIdForUpdate(gearId), student);
+        }
     }
 
     private void validateLateFee(Student student) {
@@ -68,15 +72,16 @@ public class RentalGearServiceImpl implements RentalGearService {
         }
     }
 
-    private void validateRentalStatus(Gear gear) {
-        if (!gear.getStatus().equals(GearStatus.IN_USE)) {
-            throw new CustomApiException(ResErrorCode.BAD_REQUEST, "대여 중인 장비가 아닙니다.");
-        }
-    }
+    private boolean returnStudentRentals(Gear gear, Student student) {
+        List<RentalGear> openRentals = rentalGearRepository.findOpenByGearForUpdate(gear);
+        List<RentalGear> ownedRentals = openRentals.stream()
+                .filter(rental -> rental.getStudent().getId().equals(student.getId()))
+                .toList();
+        if (ownedRentals.isEmpty()) return false;
 
-    @Override
-    public RentalGear getByStudentAndGear(Student student, Gear gear) {
-        return rentalGearRepository.findByStudentAndGear(student, gear).orElseThrow(() -> new CustomApiException(ResErrorCode.NOT_FOUND, "해당 장비 대여 내역이 없습니다."));
+        ownedRentals.forEach(RentalGear::returnGear);
+        if (ownedRentals.size() == openRentals.size()) gear.returnGear();
+        return true;
     }
 
     @Override

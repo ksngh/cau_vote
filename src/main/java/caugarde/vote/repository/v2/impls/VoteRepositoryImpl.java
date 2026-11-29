@@ -20,7 +20,7 @@ public class VoteRepositoryImpl implements VoteRepository {
 
     @Override
     public Optional<FencingType> findMyFencingType(Long boardId, String email) {
-        return voteJpaRepository.findMyFencingType(boardId, email);
+        return voteJpaRepository.findMyFencingType(boardId, email).stream().findFirst();
     }
 
     @Override
@@ -34,7 +34,7 @@ public class VoteRepositoryImpl implements VoteRepository {
     }
 
     @Override
-    public Optional<Vote> findVoteByBoardAndStudent(Board board, Student student) {
+    public List<Vote> findVotesByBoardAndStudent(Board board, Student student) {
         return voteJpaRepository.findByBoardAndStudentAndDeletedAtIsNull(board, student);
     }
 

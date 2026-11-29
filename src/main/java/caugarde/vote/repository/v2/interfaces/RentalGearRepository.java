@@ -16,7 +16,7 @@ public interface RentalGearRepository {
 
     void save(RentalGear rentalGear);
 
-    Optional<RentalGear> findByStudentAndGear(Student student, Gear gear);
+    List<RentalGear> findOpenByGearForUpdate(Gear gear);
 
     List<RentalGear> findOverDueRentals();
 

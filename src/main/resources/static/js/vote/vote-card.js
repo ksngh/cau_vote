@@ -1,4 +1,5 @@
-const sections = {ACTIVE:'active-boards', PENDING:'upcoming-boards', INACTIVE:'past-boards'};
+const boardCategory = document.querySelector('main').dataset.category;
+const categoryLabels = {REGULAR:'정기 훈련', EVENT:'행사', FRIENDLY:'교류전'};
 const disciplines = {SABRE:'사브르', FLUERET:'플뢰레', EPEE:'에페'};
 const rows = new Map();
 const more = document.getElementById('more-boards');
@@ -36,9 +37,11 @@ function updateActions(row) {
     el.querySelector('form').hidden = personal || !(active && canVote && row.ready && !mine);
     el.querySelector('.login-apply').hidden = personal || !(active && roles.includes('ANONYMOUS'));
     el.querySelector('.receipt').hidden = !mine;
-    el.querySelector('.receipt strong').textContent = mine
-        ? (personal ? '신청 종목 · ' + disciplines[mine] : disciplines[mine] + ' 참석 확정')
-        : '';
+    const discipline = disciplines[mine];
+    const confirmation = discipline
+        ? (personal ? '신청 종목 · ' + discipline : discipline + ' 참석 확정')
+        : '참석 확정';
+    el.querySelector('.receipt strong').textContent = mine ? confirmation : '';
     el.querySelector('.cancel').hidden = !active;
     el.querySelector('.cancel').disabled = Boolean(pending) || !row.ready;
     const full = count >= board.limitPeople;
@@ -102,7 +105,7 @@ function submit(row, cancelVote) {
 }
 
 const deadlineFormat = new Intl.DateTimeFormat('ko-KR', {
-    month:'2-digit', day:'2-digit', weekday:'short', hour:'2-digit', minute:'2-digit', hourCycle:'h23'
+    month:'2-digit', day:'2-digit', weekday:'short', hour:'2-digit', minute:'2-digit', hourCycle:'h23', timeZone:'Asia/Seoul'
 });
 
 function addBoard(board) {
@@ -112,21 +115,26 @@ function addBoard(board) {
         startAt: Date.parse(board.startDate + '+09:00'),
         deadlineAt: Date.parse(board.endDate + '+09:00'), ready:false, count:null, version:0
     };
-    const section = document.getElementById(personal ? 'joined-boards' : sections[board.status]);
+    const listId = personal ? 'joined-boards' : board.status === 'INACTIVE' ? 'past-boards' : 'current-boards';
+    const section = document.getElementById(listId);
     const upcoming = board.status === 'PENDING';
     el.dataset.id = board.id;
     el.querySelector('.title').textContent = board.title;
     el.querySelector('.description').textContent = board.content;
-    const deadline = upcoming ? board.startDate : board.endDate;
-    el.querySelector('.deadline').textContent = deadlineFormat.format(new Date(deadline)) + (upcoming ? ' 신청 시작' : ' 마감');
+    el.querySelector('.category').textContent = (categoryLabels[board.category] || categoryLabels.REGULAR) + ' · ';
+    const deadline = deadlineFormat.format(row.deadlineAt) + ' 마감';
+    el.querySelector('.deadline').textContent = upcoming
+        ? deadlineFormat.format(row.startAt) + ' 신청 시작 · ' + deadline : deadline;
     const form = el.querySelector('form');
-    for (const [value, name] of Object.entries(disciplines)) {
+    const optionalDiscipline = board.category === 'EVENT' || board.category === 'FRIENDLY';
+    const choices = optionalDiscipline ? {COMMON:'종목 미선택', ...disciplines} : disciplines;
+    for (const [value, name] of Object.entries(choices)) {
         const label = document.createElement('label');
         const radio = document.createElement('input');
         radio.type = 'radio';
         radio.name = 'sport-' + board.id;
         radio.value = value;
-        radio.checked = value === 'SABRE';
+        radio.checked = value === (optionalDiscipline ? 'COMMON' : 'SABRE');
         label.append(radio, name);
         form.querySelector('fieldset').append(label);
     }
@@ -171,6 +179,7 @@ async function loadPage() {
         const filters = new URLSearchParams({size: '10'});
         if (cursor) filters.set('cursorId', cursor);
         if (!personal) filters.set('closed', 'false');
+        if (boardCategory) filters.set('category', boardCategory);
         const page = await dataAt(boardEndpoint + '?' + filters);
         await Promise.all(page.content.filter(board => !rows.has(board.id)).map(addBoard));
         cursor = page.content.at(-1)?.id;
@@ -178,16 +187,14 @@ async function loadPage() {
         if (personal) {
             document.getElementById('empty-history').hidden = !ended || rows.size > 0;
         } else {
-            const active = document.getElementById('active-boards').childElementCount;
-            document.getElementById('open-count').textContent = ended ? active + '건' : '';
-            document.getElementById('empty-active').hidden = !ended || active > 0;
-            document.getElementById('empty-upcoming').hidden = !ended || document.getElementById('upcoming-boards').childElementCount > 0;
+            document.getElementById('empty-current').hidden = !ended
+                || document.getElementById('current-boards').childElementCount > 0;
         }
         more.hidden = ended;
         more.textContent = '더 보기';
         listStatus.textContent = '';
     } catch {
-        listStatus.textContent = personal ? '투표 내역을 불러오지 못했어요.' : '훈련 목록을 불러오지 못했어요.';
+        listStatus.textContent = personal ? '투표 내역을 불러오지 못했어요.' : '참여 신청 목록을 불러오지 못했어요.';
         more.hidden = false;
         more.textContent = '다시 시도';
     } finally {
@@ -205,6 +212,7 @@ if (pastSection) {
         pastStatus.textContent = '지난 투표를 불러오는 중…';
         const filters = new URLSearchParams({size: '10', closed: 'true'});
         if (pastCursor) filters.set('cursorId', pastCursor);
+        if (boardCategory) filters.set('category', boardCategory);
         try {
             const page = await dataAt(boardEndpoint + '?' + filters);
             await Promise.all(page.content.filter(board => !rows.has(board.id)).map(addBoard));

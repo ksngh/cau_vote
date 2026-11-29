@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" th:content="${csrfToken}">
+    <meta name="csrf-header" th:content="${csrfHeader}">
+    <title>배너 관리 | CHUNG-ANG GARDE</title>
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/banners.css}">
+    <script th:src="@{/js/banner-admin.js}" defer></script>
+</head>
+<body class="club-list">
+<th:block th:replace="~{common/header::headerLayout}"></th:block>
+<main>
+    <h1>배너 관리</h1>
+    <section class="banner-editor" aria-labelledby="new-banner">
+        <h2 id="new-banner">배너 추가</h2>
+        <article class="banner-editor-card">
+            <form method="post" enctype="multipart/form-data" th:attr="action=@{/admin/banners}">
+                <label>배너 문구 <input name="title" maxlength="80" required></label>
+                <label>이동할 URL <input type="url" name="url" placeholder="https://example.com" maxlength="1000" required></label>
+                <label>배너 사진 (선택) <input type="file" name="image" accept="image/png,image/jpeg">
+                    <small>PNG 또는 JPEG, 최대 5MB</small></label>
+                <button type="submit">추가</button>
+            </form>
+            <p role="status"></p>
+        </article>
+    </section>
+    <section class="banner-editor" aria-labelledby="existing-banners">
+        <h2 id="existing-banners">등록된 배너</h2>
+        <p th:if="${banners.isEmpty()}">등록된 배너가 없습니다.</p>
+        <article th:each="banner : ${banners}" class="banner-editor-card">
+            <img th:if="${banner.hasImage}" th:src="@{/banners/{id}/image(id=${banner.id})}" alt="">
+            <form method="post" enctype="multipart/form-data" th:attr="action=@{/admin/banners/{id}(id=${banner.id})}">
+                <label>배너 문구 <input name="title" th:value="${banner.title}" maxlength="80" required></label>
+                <label>이동할 URL <input type="url" name="url" th:value="${banner.url}" maxlength="1000" required></label>
+                <label><span th:text="${banner.hasImage ? '사진 교체' : '사진 추가'}"></span>
+                    <input type="file" name="image" accept="image/png,image/jpeg"></label>
+                <label th:if="${banner.hasImage}" class="banner-image-remove">
+                    <input type="checkbox" name="removeImage" value="true"> 사진 삭제
+                </label>
+                <button type="submit">수정 저장</button>
+            </form>
+            <form method="post" th:attr="action=@{/admin/banners/{id}/delete(id=${banner.id})}" data-delete>
+                <button class="banner-delete" type="submit">삭제</button>
+            </form>
+            <p role="status"></p>
+        </article>
+    </section>
+</main>
+<th:block th:replace="~{common/footer::footerLayout}"></th:block>
+</body>
+</html>

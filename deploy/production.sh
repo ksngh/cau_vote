@@ -15,10 +15,11 @@ git fetch --no-tags origin "$revision"
 git merge --ff-only "$revision"
 test "$(git rev-parse HEAD)" = "$revision"
 
-sudo -n docker exec -i vote_db sh -eu -c '
+cat deploy/migrations/20261128_add_gear_details.sql deploy/migrations/20261129_add_board_category.sql |
+    sudo -n docker exec -i vote_db sh -eu -c '
     MYSQL_PWD="${MARIADB_PASSWORD:-${MYSQL_PASSWORD:?}}" exec mariadb --batch \
         -u "${MARIADB_USER:-${MYSQL_USER:?}}" "${MARIADB_DATABASE:-${MYSQL_DATABASE:?}}"
-' < deploy/migrations/20261128_add_gear_details.sql
+'
 
 start_app() {
     sudo -n env VOTE_APP_IMAGE="$1" VOTE_DDL_AUTO="$2" docker compose \

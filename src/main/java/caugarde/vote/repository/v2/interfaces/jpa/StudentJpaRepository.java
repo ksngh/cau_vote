@@ -10,6 +10,8 @@ public interface StudentJpaRepository extends JpaRepository<Student, Long> {
 
     Optional<Student> findByEmail(String email);
 
-    List<Student> findAllByNameIsNotNull();
+    Optional<Student> findByEmailAndDeletedAtIsNull(String email);
+
+    List<Student> findAllByNameIsNotNullAndDeletedAtIsNull();
 
 }
