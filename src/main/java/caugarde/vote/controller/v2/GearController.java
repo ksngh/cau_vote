@@ -1,5 +1,8 @@
 package caugarde.vote.controller.v2;
 
+import caugarde.vote.model.dto.student.CustomOAuthUser;
+import caugarde.vote.model.enums.Role;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -9,7 +12,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 public class GearController {
 
     @GetMapping("/gear")
-    public String gear() {
+    public String gear(@AuthenticationPrincipal CustomOAuthUser user, Model model) {
+        boolean canRent = user != null && (user.getAuthorities().contains(Role.USER)
+                || user.getAuthorities().contains(Role.ADMIN));
+        model.addAttribute("canRent", canRent);
         return "gear/gear_index";
     }
 

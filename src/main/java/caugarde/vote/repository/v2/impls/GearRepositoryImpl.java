@@ -3,11 +3,15 @@ package caugarde.vote.repository.v2.impls;
 import caugarde.vote.model.dto.gear.GearInfo;
 import caugarde.vote.model.entity.Gear;
 import caugarde.vote.model.entity.QGear;
+import caugarde.vote.model.entity.QRentalGear;
+import caugarde.vote.model.entity.QStudent;
 import caugarde.vote.model.enums.FencingType;
+import caugarde.vote.model.enums.GearStatus;
 import caugarde.vote.model.enums.GearType;
 import caugarde.vote.repository.v2.interfaces.GearRepository;
 import caugarde.vote.repository.v2.interfaces.jpa.GearJpaRepository;
 import com.querydsl.core.types.Projections;
+import com.querydsl.jpa.JPAExpressions;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
@@ -30,6 +34,9 @@ public class GearRepositoryImpl implements GearRepository {
 
     @Override
     public List<GearInfo.Response> findGears(FencingType fencingType, GearType gearType) {
+        QRentalGear rental = QRentalGear.rentalGear;
+        QRentalGear activeRental = new QRentalGear("activeRental");
+        QStudent borrower = QStudent.student;
 
         return queryFactory
                 .select(Projections.constructor(GearInfo.Response.class,
@@ -39,9 +46,18 @@ public class GearRepositoryImpl implements GearRepository {
                         qGear.status,
                         qGear.gearType,
                         qGear.handedness,
-                        qGear.size
+                        qGear.size,
+                        borrower.name,
+                        rental.dueDate
                 ))
                 .from(qGear)
+                .leftJoin(rental).on(
+                        qGear.status.eq(GearStatus.IN_USE),
+                        rental.id.eq(JPAExpressions.select(activeRental.id.max())
+                                .from(activeRental)
+                                .where(activeRental.gear.eq(qGear), activeRental.returnedAt.isNull()))
+                )
+                .leftJoin(rental.student, borrower)
                 .where(
                         qGear.gearType.eq(gearType),
                         qGear.fencingType.eq(fencingType),
@@ -49,7 +65,6 @@ public class GearRepositoryImpl implements GearRepository {
                 )
                 .orderBy(qGear.num.asc())
                 .fetch();
-
     }
 
     @Override

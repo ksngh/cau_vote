@@ -5,6 +5,7 @@ import caugarde.vote.common.response.ResErrorCode;
 import caugarde.vote.model.dto.gear.GearInfo;
 import caugarde.vote.model.dto.rentalgear.RentalGearDetails;
 import caugarde.vote.model.dto.rentalgear.RentalGearHistory;
+import caugarde.vote.model.dto.rentalgear.RentalGearInfo;
 import caugarde.vote.model.entity.Gear;
 import caugarde.vote.model.entity.RentalGear;
 import caugarde.vote.model.entity.Student;
@@ -32,7 +33,7 @@ public class RentalGearServiceImpl implements RentalGearService {
 
     @Override
     @Transactional
-    public void create(Long gearId, String email) {
+    public RentalGearInfo.Response create(Long gearId, String email) {
         Student student = studentService.getByEmail(email);
         validateLateFee(student);
         Gear gear = gearService.getByIdForUpdate(gearId);
@@ -42,6 +43,7 @@ public class RentalGearServiceImpl implements RentalGearService {
         gear.rental();
         RentalGear rentalGear = RentalGear.of(student, gear);
         rentalGearRepository.save(rentalGear);
+        return RentalGearInfo.Response.from(rentalGear, email);
     }
 
     @Override

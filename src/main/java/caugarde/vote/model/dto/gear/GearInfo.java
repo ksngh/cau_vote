@@ -5,10 +5,13 @@ import caugarde.vote.model.enums.FencingType;
 import caugarde.vote.model.enums.GearHand;
 import caugarde.vote.model.enums.GearStatus;
 import caugarde.vote.model.enums.GearType;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+
+import java.time.LocalDateTime;
 
 public class GearInfo {
 
@@ -23,19 +26,19 @@ public class GearInfo {
         private GearType gearType;
         private GearHand handedness;
         private String size;
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        private String borrowerName;
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        private LocalDateTime rentalDueDate;
 
-        private Response(Gear gear){
-            this.id = gear.getId();
-            this.num = gear.getNum();
-            this.gearStatus=gear.getStatus();
-            this.fencingType = gear.getFencingType();
-            this.gearType = gear.getGearType();
-            this.handedness = gear.getHandedness();
-            this.size = gear.getSize();
+        public Response(Long id, Integer num, FencingType fencingType, GearStatus gearStatus,
+                        GearType gearType, GearHand handedness, String size) {
+            this(id, num, fencingType, gearStatus, gearType, handedness, size, null, null);
         }
 
-        public static Response from(Gear gear){
-            return new Response(gear);
+        public static Response from(Gear gear) {
+            return new Response(gear.getId(), gear.getNum(), gear.getFencingType(), gear.getStatus(),
+                    gear.getGearType(), gear.getHandedness(), gear.getSize());
         }
     }
 

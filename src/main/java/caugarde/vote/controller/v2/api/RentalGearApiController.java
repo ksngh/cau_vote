@@ -25,10 +25,9 @@ public class RentalGearApiController {
     private final RentalGearService rentalGearService;
 
     @PostMapping("/gear/{gearId}/rental")
-    public CustomApiResponse<Void> createRentalGear(@PathVariable Long gearId,
-                                                    @AuthenticationPrincipal CustomOAuthUser user) {
-        rentalGearService.create(gearId, user.getName());
-        return CustomApiResponse.OK(ResSuccessCode.CREATED);
+    public CustomApiResponse<RentalGearInfo.Response> createRentalGear(@PathVariable Long gearId,
+                                                                      @AuthenticationPrincipal CustomOAuthUser user) {
+        return CustomApiResponse.OK(ResSuccessCode.CREATED, rentalGearService.create(gearId, user.getName()));
     }
 
     @PatchMapping("/gear/{gearId}/return")

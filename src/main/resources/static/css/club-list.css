@@ -89,6 +89,7 @@
 .club-list .equipment-info {flex:1 1 160px; min-width:0;}
 .club-list .equipment-actions {margin:0 0 0 auto; justify-content:flex-end; gap:10px;}
 .club-list .equipment-row .feedback {flex-basis:100%; margin:0;}
+.club-list .equipment-row .feedback.is-success {color:#226553;}
 .club-list .equipment-actions .loan-action {min-width:44px; min-height:34px; padding:4px 10px; border:1px solid #cdd1d1; border-radius:6px; background:#fff; color:#22292d; text-decoration:none;}
 .club-list .loan-action.primary {background:#273538; color:#fff; border-color:#273538;}
 .club-list .loan-action:disabled,.club-list .filters button:disabled {opacity:.55;}
