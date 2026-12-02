@@ -46,10 +46,21 @@ healthy() {
 }
 
 wait_for_app() {
-    for attempt in {1..30}; do
+    local startup_timeout=360
+    local deadline=$((SECONDS + startup_timeout))
+    local state
+    while ((SECONDS < deadline)); do
         if healthy; then return 0; fi
-        sleep 2
+        state=$(sudo -n docker inspect --format '{{.State.Status}}' vote_spring) || return 1
+        case "$state" in
+            exited|dead|removing)
+                printf 'App container stopped during startup (%s).\n' "$state" >&2
+                return 1
+                ;;
+        esac
+        sleep 5
     done
+    printf 'App did not pass its health checks within %s seconds.\n' "$startup_timeout" >&2
     return 1
 }
 
