@@ -85,7 +85,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: verify
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     permissions:
       actions: read
       contents: read
@@ -113,14 +113,17 @@ jobs:
           ssh-keyscan -T 10 -t ed25519 "$EC2_HOST" > "$ssh_dir/known_hosts"
           test "$(ssh-keygen -lf "$ssh_dir/known_hosts" | awk '{print $2}')" = "$EC2_HOST_FINGERPRINT"
           ssh_options=(-T -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15
+                       -o ServerAliveInterval=15 -o ServerAliveCountMax=8
                        -o "UserKnownHostsFile=$ssh_dir/known_hosts" -o IdentitiesOnly=yes -i "$ssh_dir/key")
           destination="$EC2_USER@$EC2_HOST"
           archive_url=$(curl --fail --silent --show-error --output /dev/null --write-out '%{redirect_url}' \
             --header "Authorization: Bearer $GITHUB_TOKEN" \
             "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip")
           [[ "$archive_url" == https://* ]]
+          echo 'Loading the verified image on EC2.'
           {
             printf 'archive_url=%q\narchive_digest=%q\n' "$archive_url" "$ARTIFACT_DIGEST"
             cat deploy/load-release-image.sh
           } | ssh "${ssh_options[@]}" "$destination" 'bash -s'
+          echo 'Starting the production app and checking readiness.'
           ssh "${ssh_options[@]}" "$destination" "bash -s -- '$GITHUB_SHA'" < deploy/production.sh
